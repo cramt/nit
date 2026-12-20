@@ -2,12 +2,7 @@
 
 <h1 align="center">nit</h1>
 
-<p align="center">Code review for power users.</p>
-
-nit opens your branch or a pull request in your browser, with go to definition, search across the whole repository and a key for everything.
-
-- What it does and what it costs: [nit.sidwebworks.com](https://nit.sidwebworks.com)
-- How to use it: [nit.sidwebworks.com/docs](https://nit.sidwebworks.com/docs/)
+<p align="center">Code review for power users.<br><a href="https://nit.sidwebworks.com">Website</a> · <a href="https://nit.sidwebworks.com/docs/">Docs</a></p>
 
 ## Install
 
@@ -15,16 +10,18 @@ nit opens your branch or a pull request in your browser, with go to definition, 
 brew install sidwebworks/tap/nit
 ```
 
+Or without Homebrew:
+
 ```sh
 curl -fsSL https://raw.githubusercontent.com/sidwebworks/nit/main/install.sh | sh
 ```
 
-Then run `nit` in a repository.
+Then run `nit` in a git repository.
 
-## Issues and requests
+## Issues
 
-This repository is where nit's releases are published and where problems and requests are tracked: [open an issue](https://github.com/sidwebworks/nit/issues/new/choose). nit's source is not public from version 1.3.0; the earlier, MIT-licensed prototype (up to 1.2.1) is on the [`prototype`](https://github.com/sidwebworks/nit/tree/prototype) branch.
+Report bugs and ask for features in [Issues](https://github.com/sidwebworks/nit/issues/new/choose).
 
 ## Licence
 
-nit is proprietary software. You may install and use it free of charge, for any work including commercial work; nit Pro's features need a licence key. You may not redistribute or modify it. The terms are in `LICENSE`. Versions up to and including 1.2.1 were released under the MIT licence and stay available under it. The third-party software in nit keeps its own licences: they are in `THIRD-PARTY-NOTICES.txt`, beside nit in every release archive (`nit notices` says where).
+Free to use, including at work. nit Pro needs a licence key. You may not redistribute or modify nit; the terms are in [LICENSE](LICENSE). Versions up to 1.2.1 are MIT, on the [`prototype`](https://github.com/sidwebworks/nit/tree/prototype) branch.
