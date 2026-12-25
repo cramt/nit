@@ -1,11 +1,15 @@
 import { expect, test } from "bun:test";
 import { isValidElement, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { CodeBlock } from "../review/Code";
 import { packageCardMarkdown } from "../review/packages";
-import { isGitHubImage, markdownNodes } from "./Markdown";
 import { toggleTask } from "./markdown-edit";
-import { SuggestionDiff } from "./SuggestionDiff";
+
+// These read the page's address and the window's width as they load.
+Object.assign(globalThis, { location: { pathname: "/" }, matchMedia: () => ({ matches: false }) });
+const { CodeBlock } = await import("../review/Code");
+const { isGitHubImage, markdownNodes } = await import("./Markdown");
+const { SuggestionDiff } = await import("./SuggestionDiff");
+Reflect.deleteProperty(globalThis, "matchMedia");
 
 test("only images GitHub keeps load on their own", () => {
   expect(isGitHubImage("https://github.com/user-attachments/assets/1234")).toBe(true);
