@@ -1,10 +1,10 @@
 # What a pull request is checked for: mise check on Linux and on a Mac (the menu bar is Mac code),
 # the browser tests, and the site. It reads the code and nothing else: no secrets, no writing.
 name: check
+# Only on a pull request, or started by hand: what goes to main directly ran mise check first.
 on:
   pull_request:
-  push:
-    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
