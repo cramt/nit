@@ -10,7 +10,7 @@ nit is one Rust binary (`crates/nit`) with its page built by Vite and embedded i
 mise install         # Rust and Bun at the versions nit pins
 mise dev             # builds the page, then runs nit from source on this repository (mise dev -- <branch or pr>)
 mise dev:ui          # the page with hot reload, beside a running nit: open a review at localhost:5173/r/<id>/
-mise check           # what a pull request is checked for: format, lints, types and tests
+mise check           # everything to pass before a merge: tests, format, lints and types
 mise e2e             # the browser tests, against a stand-in GitHub (e2e/README.md)
 mise site:dev        # nit.sidwebworks.com with hot reload
 mise install:local   # builds nit and installs it as yours; --pro asks for no licence key

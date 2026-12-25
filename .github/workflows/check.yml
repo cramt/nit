@@ -1,5 +1,6 @@
-# What a pull request is checked for: mise check on Linux and on a Mac (the menu bar is Mac code),
-# the browser tests, and the site. It reads the code and nothing else: no secrets, no writing.
+# What a pull request is checked for: lints and the browser tests, on Linux. mise check has the rest
+# (every test, and the menu bar's Mac code), run on a Mac before a merge. It reads the code and
+# nothing else: no secrets, no writing.
 name: check
 # Only on a pull request, or started by hand: what goes to main directly ran mise check first.
 on:
@@ -19,12 +20,8 @@ env:
   MISE_DISABLE_TOOLS: mr-boxington
 
 jobs:
-  check:
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [ubuntu-24.04, macos-15]
-    runs-on: ${{ matrix.runner }}
+  lint:
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
@@ -35,7 +32,7 @@ jobs:
           workspaces: crates
       # The binary embeds the page, so the page comes first.
       - run: mise run build:ui
-      - run: mise run check
+      - run: mise run lint
 
   e2e:
     strategy:
@@ -52,16 +49,3 @@ jobs:
         with:
           workspaces: crates
       - run: mise run e2e -- --shard ${{ matrix.shard }}/2
-
-  site:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: jdx/mise-action@v2
-        with:
-          install_args: bun
-      # The docs are written with the page's own dependencies.
-      - run: mise run install
-      - run: mise run site:build

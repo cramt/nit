@@ -79,8 +79,12 @@ E2E_TELEMETRY_DISABLED=1 bunx e2e run "$@"
 """
 
 [tasks.check]
-description = "Everything CI checks: format, lints, types, tests"
+description = "Everything to pass before a merge: tests, then lints"
 depends = ["test"]
+run = [{ task = "lint" }]
+
+[tasks.lint]
+description = "Format, lints and types"
 run = [
   "cargo fmt --manifest-path crates/Cargo.toml --check",
   "cargo clippy --manifest-path crates/Cargo.toml --all-targets -- -D warnings",
