@@ -1,0 +1,15 @@
+---
+source: nit-core/tests/fixtures.rs
+expression: out
+---
+definitions
+  3:0-31:3 module Sample @3:7 exported
+  4:2-4:12 constant LIMIT @4:2 exported
+  6:2-28:5 class Store @6:8 exported
+  9:4-11:7 method initialize @9:8 exported
+  13:4-15:7 method build @13:13 exported
+  17:4-19:7 method each @17:8 exported
+  25:4-27:7 method secret? @25:8 internal
+  30:2-30:23 method helper @30:6 exported
+  33:0-33:21 constant Store @33:0 exported
+identifiers: 33

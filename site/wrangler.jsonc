@@ -1,0 +1,15 @@
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	// nit.sidwebworks.com: nit's page and its docs, the static Astro build served by Cloudflare
+	// (Workers static assets), like sidwebworks.com. The Worker keeps the name it had when it held
+	// only the docs: a new name would be a new Worker, and the domain would have to move to it.
+	"name": "nit-docs",
+	"account_id": "507f92e62603c19e862d58c6d43bbe64",
+	"compatibility_date": "2026-02-24",
+	"assets": {
+		"directory": "./dist",
+		"not_found_handling": "404-page",
+	},
+	"workers_dev": true,
+	"routes": [{ "pattern": "nit.sidwebworks.com", "custom_domain": true }],
+}

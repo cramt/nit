@@ -1,0 +1,308 @@
+[
+  {
+    "id": "agoragentic-acp",
+    "name": "Agoragentic",
+    "program": "agoragentic-mcp",
+    "args": [
+      "--acp"
+    ]
+  },
+  {
+    "id": "amp-acp",
+    "name": "Amp",
+    "program": "amp-acp",
+    "args": []
+  },
+  {
+    "id": "auggie",
+    "name": "Auggie CLI",
+    "program": "auggie",
+    "args": [
+      "--acp"
+    ]
+  },
+  {
+    "id": "autohand",
+    "name": "Autohand Code",
+    "program": "autohand",
+    "args": [
+      "--acp"
+    ]
+  },
+  {
+    "id": "bob",
+    "name": "Bob",
+    "program": "bob",
+    "args": [
+      "acp"
+    ]
+  },
+  {
+    "id": "cline",
+    "name": "Cline",
+    "program": "cline",
+    "args": [
+      "--acp"
+    ]
+  },
+  {
+    "id": "codebuddy-code",
+    "name": "Codebuddy Code",
+    "program": "cbc",
+    "args": [
+      "--acp"
+    ]
+  },
+  {
+    "id": "cortex-code",
+    "name": "Cortex Code",
+    "program": "cortex",
+    "args": [
+      "acp",
+      "serve"
+    ]
+  },
+  {
+    "id": "corust-agent",
+    "name": "Corust Agent",
+    "program": "corust-agent-acp",
+    "args": []
+  },
+  {
+    "id": "crow-cli",
+    "name": "crow-cli",
+    "program": "crow-cli",
+    "args": [
+      "acp"
+    ]
+  },
+  {
+    "id": "cursor",
+    "name": "Cursor",
+    "program": "cursor-agent",
+    "args": [
+      "acp"
+    ]
+  },
+  {
+    "id": "deepagents",
+    "name": "DeepAgents",
+    "program": "deepagents-acp",
+    "args": []
+  },
+  {
+    "id": "devin",
+    "name": "Devin",
+    "program": "devin",
+    "args": [
+      "acp"
+    ]
+  },
+  {
+    "id": "dimcode",
+    "name": "DimCode",
+    "program": "dim",
+    "args": [
+      "acp"
+    ]
+  },
+  {
+    "id": "dirac",
+    "name": "Dirac",
+    "program": "dirac",
+    "args": [
+      "--acp"
+    ]
+  },
+  {
+    "id": "factory-droid",
+    "name": "Factory Droid",
+    "program": "droid",
+    "args": [
+      "exec",
+      "--output-format",
+      "acp-daemon"
+    ]
+  },
+  {
+    "id": "github-copilot-cli",
+    "name": "GitHub Copilot",
+    "program": "copilot",
+    "args": [
+      "--acp"
+    ]
+  },
+  {
+    "id": "glm-acp-agent",
+    "name": "GLM Agent",
+    "program": "glm-acp-agent",
+    "args": []
+  },
+  {
+    "id": "antigravity-acp",
+    "name": "Google Antigravity",
+    "program": "agy",
+    "args": [
+      "acp"
+    ]
+  },
+  {
+    "id": "goose",
+    "name": "goose",
+    "program": "goose",
+    "args": [
+      "acp"
+    ]
+  },
+  {
+    "id": "grok-build",
+    "name": "Grok Build",
+    "program": "grok",
+    "args": [
+      "agent",
+      "stdio"
+    ]
+  },
+  {
+    "id": "harn",
+    "name": "Harn",
+    "program": "harn",
+    "args": [
+      "serve",
+      "acp"
+    ]
+  },
+  {
+    "id": "junie",
+    "name": "Junie",
+    "program": "junie",
+    "args": [
+      "--acp=true"
+    ]
+  },
+  {
+    "id": "kilo",
+    "name": "Kilo",
+    "program": "kilo",
+    "args": [
+      "acp"
+    ]
+  },
+  {
+    "id": "kimchi",
+    "name": "Kimchi",
+    "program": "kimchi",
+    "args": [
+      "--mode",
+      "acp"
+    ]
+  },
+  {
+    "id": "kimi",
+    "name": "Kimi CLI (Legacy)",
+    "program": "kimi",
+    "args": [
+      "acp"
+    ]
+  },
+  {
+    "id": "kiro",
+    "name": "Kiro CLI",
+    "program": "kiro-cli",
+    "args": [
+      "acp",
+      "--agent-engine=v3"
+    ]
+  },
+  {
+    "id": "minimax-code",
+    "name": "MiniMax Code",
+    "program": "mcode",
+    "args": [
+      "acp"
+    ]
+  },
+  {
+    "id": "mistral-vibe",
+    "name": "Mistral Vibe",
+    "program": "vibe-acp",
+    "args": []
+  },
+  {
+    "id": "muse-code",
+    "name": "Muse Code",
+    "program": "muse",
+    "args": [
+      "acp"
+    ]
+  },
+  {
+    "id": "nova",
+    "name": "Nova",
+    "program": "nova",
+    "args": [
+      "acp"
+    ]
+  },
+  {
+    "id": "opencode",
+    "name": "OpenCode",
+    "program": "opencode",
+    "args": [
+      "acp"
+    ]
+  },
+  {
+    "id": "pi-acp",
+    "name": "pi ACP",
+    "program": "pi-acp",
+    "args": []
+  },
+  {
+    "id": "poolside",
+    "name": "Poolside",
+    "program": "pool",
+    "args": [
+      "acp"
+    ]
+  },
+  {
+    "id": "qoder",
+    "name": "Qoder CLI",
+    "program": "qoder",
+    "args": [
+      "--acp"
+    ]
+  },
+  {
+    "id": "qwen-code",
+    "name": "Qwen Code",
+    "program": "qwen",
+    "args": [
+      "--acp",
+      "--experimental-skills"
+    ]
+  },
+  {
+    "id": "sigit",
+    "name": "siGit Code",
+    "program": "sigit",
+    "args": []
+  },
+  {
+    "id": "stakpak",
+    "name": "Stakpak",
+    "program": "stakpak",
+    "args": [
+      "acp"
+    ]
+  },
+  {
+    "id": "vtcode",
+    "name": "VT Code",
+    "program": "vtcode",
+    "args": [
+      "acp"
+    ]
+  }
+]

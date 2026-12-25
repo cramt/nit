@@ -1,0 +1,14 @@
+---
+source: nit-core/tests/fixtures.rs
+expression: out
+---
+definitions
+  8:6-8:16 constant Limit @8:6 exported
+  10:4-10:15 variable counter @10:4 internal
+  12:5-14:1 type Shape @12:5 exported
+  16:5-18:1 type Rect @16:5 exported
+  20:5-20:16 type ID @20:5 exported
+  22:0-22:49 method Area @22:14 exported
+  24:0-27:1 method Scale @24:15 exported
+  29:0-31:1 function Describe @29:5 exported
+identifiers: 42

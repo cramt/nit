@@ -1,0 +1,87 @@
+/* Code: the diff, highlighted blocks, search and fuzzy marks, the pinned scope line. */
+
+/* The diff shares the app's surfaces, fonts and colours. */
+diffs-container {
+  --diffs-font-family: var(--font-mono);
+  --diffs-header-font-family: var(--font-sans);
+  /* --code-size is the settings screen's code size (main.tsx). */
+  --diffs-font-size: var(--code-size, 12.5px);
+  --diffs-line-height: round(up, calc(var(--code-size, 12.5px) * 1.6), 1px);
+  --diffs-bg-buffer-override: var(--page);
+  --diffs-bg-context-override: var(--page);
+  --diffs-bg-context-gutter-override: var(--page);
+  --diffs-bg-separator-override: var(--canvas);
+  --diffs-fg-number-override: var(--ink-3);
+  --diffs-bg-selection-override: var(--accent-tint);
+  --diffs-bg-selection-number-override: var(--accent-tint);
+  --diffs-addition-color-override: var(--green);
+  --diffs-deletion-color-override: var(--red);
+  /* A changed line's wash steps back and its changed words stand clear of it, so what changed
+     in the line reads at a glance and the wash doesn't fight green or red syntax colours. The
+     line overrides are the colour the library mixes into the page (20% in dark, 12% in light),
+     so three quarters of the colour makes the wash three quarters as strong. */
+  --diffs-bg-addition-override: color-mix(in oklch, var(--green) 75%, var(--page));
+  --diffs-bg-deletion-override: color-mix(in oklch, var(--red) 75%, var(--page));
+  --diffs-bg-addition-emphasis-override: color-mix(in oklch, var(--green) 26%, transparent);
+  --diffs-bg-deletion-emphasis-override: color-mix(in oklch, var(--red) 26%, transparent);
+}
+
+/* Highlighted code blocks (comments, peeks, search preview): Highlights writes both themes'
+   colours as variables; pick by scheme. */
+pre[style*="--hls-dark"],
+pre[style*="--hls-dark"] span {
+  color: var(--hls-dark);
+  /* biome-ignore lint/complexity/noImportantStyles: the highlighter writes inline backgrounds */
+  background-color: transparent !important;
+}
+
+[data-scheme="light"] pre[style*="--hls-dark"],
+[data-scheme="light"] pre[style*="--hls-dark"] span {
+  color: var(--hls-light);
+}
+
+/* Fuzzy-match letters in the outline filter and the palette (CSS Custom Highlight API). */
+::highlight(nit-outline),
+::highlight(nit-palette) {
+  background-color: var(--orange-tint);
+  color: var(--ink);
+}
+
+/* Search matches over syntax colours: every hit tinted, the current one solid. */
+::highlight(nit-search) {
+  background-color: color-mix(in oklch, var(--orange) 26%, transparent);
+}
+
+::highlight(nit-search-current) {
+  background-color: var(--orange);
+  color: var(--page);
+}
+
+/* Numbered code (definition and symbol snippets). */
+.code-numbered .line::before {
+  counter-increment: line;
+  content: counter(line);
+  display: inline-block;
+  width: 2.25em;
+  margin-right: 1.25em;
+  text-align: right;
+  color: var(--ink-3);
+  user-select: none;
+}
+
+/* Behind a changed image: a quiet checkerboard, so transparency reads. */
+.image-backdrop {
+  background-color: var(--page);
+  background-image: conic-gradient(var(--inset) 25%, transparent 0 50%, var(--inset) 0 75%, transparent 0);
+  background-size: 16px 16px;
+}
+
+/* The pinned scope lines (StickyScope.tsx) read as lines of the code under them. */
+.sticky-scope pre {
+  margin: 0;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: var(--code-size, 12.5px);
+  line-height: inherit;
+  white-space: pre;
+}

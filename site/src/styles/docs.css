@@ -1,0 +1,194 @@
+@import "tailwindcss";
+
+/* nit's docs in nit's Night Owl, the colours of the nit page on sidwebworks.com
+   (apps/site/src/components/nit/nit.css): a deep navy page, Inter, a periwinkle accent. */
+@theme {
+	--color-bg: #010c16;
+	--color-side: #020f1b;
+	--color-raised: #0b2740;
+	--color-line: rgb(214 222 235 / 9%);
+	--color-line-strong: rgb(214 222 235 / 15%);
+	--color-fg: #e3e9f2;
+	--color-muted: #a3b3c6;
+	--color-dim: #6f87a0;
+	--color-accent: #82aaff;
+
+	--font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+	--font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+
+	--ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@layer base {
+	html {
+		background: var(--color-bg);
+		color: var(--color-fg);
+		color-scheme: dark;
+		font-family: var(--font-sans);
+		font-feature-settings: "cv11", "ss01", "ss03";
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+		scrollbar-width: thin;
+		scrollbar-color: rgb(127 127 127 / 0.35) transparent;
+	}
+	::selection {
+		background: rgb(130 170 255 / 30%);
+		color: #fff;
+	}
+	:focus-visible {
+		outline: 2px solid var(--color-accent);
+		outline-offset: 2px;
+		border-radius: 6px;
+	}
+}
+
+/* Components sit under Tailwind's utilities, so a class on an element still wins. */
+@layer components {
+	/* A key, as nit draws one (nit's ui/Kbd): raised, with a heavier bottom edge like a keycap. */
+	kbd {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		height: 22px;
+		min-width: 22px;
+		padding-inline: 5px;
+		border-radius: 6px;
+		background: linear-gradient(to bottom, #12304a, #0b2740);
+		color: #c3d0df;
+		font: 500 11.5px/1 var(--font-sans);
+		vertical-align: 1px;
+		box-shadow:
+			inset 0 1px 0 rgb(214 222 235 / 10%),
+			inset 0 -1.5px 0 rgb(0 0 0 / 35%),
+			0 0 0 1px rgb(214 222 235 / 12%);
+	}
+	/* Between the steps of a sequence: "g then d". */
+	.then {
+		color: var(--color-dim);
+		font-size: 12px;
+	}
+
+	/* A page's text. */
+	.prose {
+		font-size: 15px;
+		line-height: 26px;
+		color: var(--color-muted);
+
+		& > * + * {
+			margin-top: 16px;
+		}
+		& p kbd,
+		& li kbd {
+			margin-inline: 1px;
+		}
+		& strong {
+			color: var(--color-fg);
+			font-weight: 600;
+		}
+		& a {
+			color: var(--color-fg);
+			text-decoration: underline;
+			text-decoration-color: rgb(130 170 255 / 45%);
+			text-underline-offset: 3px;
+			transition: text-decoration-color 150ms ease;
+		}
+		& a:hover {
+			text-decoration-color: var(--color-accent);
+		}
+		& h2 {
+			margin-top: 44px;
+			font-size: 19px;
+			line-height: 28px;
+			font-weight: 600;
+			letter-spacing: -0.01em;
+			color: var(--color-fg);
+			scroll-margin-top: 88px;
+		}
+		& h3 {
+			margin-top: 28px;
+			font-size: 15px;
+			font-weight: 600;
+			color: var(--color-fg);
+			scroll-margin-top: 88px;
+		}
+		& h2 + *,
+		& h3 + * {
+			margin-top: 10px;
+		}
+		& ul,
+		& ol {
+			padding-left: 20px;
+		}
+		& ul {
+			list-style: disc;
+		}
+		& ol {
+			list-style: decimal;
+		}
+		& li + li {
+			margin-top: 6px;
+		}
+		& li::marker {
+			color: var(--color-dim);
+		}
+		& code {
+			padding: 2px 5px;
+			border-radius: 5px;
+			background: rgb(214 222 235 / 7%);
+			color: var(--color-fg);
+			font: 13px var(--font-mono);
+		}
+		& pre {
+			padding: 14px 16px;
+			border-radius: 10px;
+			background: #031321;
+			box-shadow: 0 0 0 1px var(--color-line);
+			overflow-x: auto;
+			font: 13px/22px var(--font-mono);
+		}
+		& pre code {
+			padding: 0;
+			background: none;
+		}
+		& blockquote {
+			padding: 12px 16px;
+			border-radius: 10px;
+			background: rgb(130 170 255 / 6%);
+			box-shadow: inset 2px 0 0 var(--color-accent);
+			color: var(--color-muted);
+		}
+		/* The tables are mostly keys and what they do: rows on hairlines, no grid. */
+		& table {
+			width: 100%;
+			border-collapse: collapse;
+			font-size: 14px;
+			line-height: 22px;
+		}
+		& th {
+			padding: 0 16px 8px 0;
+			text-align: left;
+			font-size: 12px;
+			font-weight: 500;
+			color: var(--color-dim);
+		}
+		& td {
+			padding: 8px 16px 8px 0;
+			border-top: 1px solid var(--color-line);
+			vertical-align: top;
+		}
+		/* The keys column is one width on every table, so the tables of a page line up. */
+		& :is(td, th):first-child {
+			width: 168px;
+			@media (width < 640px) {
+				width: 104px;
+			}
+		}
+		& td:first-child {
+			white-space: nowrap;
+			color: var(--color-fg);
+		}
+		& td kbd + kbd {
+			margin-left: 4px;
+		}
+	}
+}

@@ -1,0 +1,16 @@
+{"expect_outbound": {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": 1, "clientCapabilities": {"fs": {"readTextFile": false, "writeTextFile": false}, "terminal": false}, "clientInfo": {"name": "nit", "title": "nit", "version": "0.1.0"}}}}
+{"emit_inbound": {"jsonrpc": "2.0", "id": 1, "result": {"protocolVersion": 1, "authMethods": [], "agentInfo": {"name": "example", "version": "1.2.3"}, "agentCapabilities": {"loadSession": true, "mcpCapabilities": {"http": true, "sse": false}}}}}
+{"expect_outbound": {"jsonrpc": "2.0", "id": 2, "method": "session/new", "params": {"cwd": "/scratch/work/acp", "mcpServers": [{"type": "http", "name": "nit", "url": "http://localhost:41414/r/abc/mcp/tok", "headers": [{"name": "Authorization", "value": "Bearer tok"}]}]}}}
+{"emit_inbound": {"jsonrpc": "2.0", "id": 2, "result": {"sessionId": "s-1"}}}
+{"expect_outbound": {"jsonrpc": "2.0", "id": 3, "method": "session/prompt", "params": {"sessionId": "s-1", "prompt": [{"type": "text", "text": "Be brief.\n\nAnswer with one JSON value that matches this JSON Schema, and nothing else:\n{\"type\":\"object\"}\n\nWhat is 2+2?"}]}}}
+{"emit_inbound": {"jsonrpc": "2.0", "method": "session/update", "params": {"sessionId": "s-1", "update": {"sessionUpdate": "agent_thought_chunk", "content": {"type": "text", "text": "Adding."}}}}}
+{"emit_inbound": {"jsonrpc": "2.0", "method": "session/update", "params": {"sessionId": "s-1", "update": {"sessionUpdate": "tool_call", "toolCallId": "t1", "title": "Read a.rs", "kind": "read", "status": "pending", "locations": [{"path": "src/a.rs"}]}}}}
+{"emit_inbound": {"jsonrpc": "2.0", "method": "session/update", "params": {"sessionId": "s-1", "update": {"sessionUpdate": "tool_call_update", "toolCallId": "t1", "status": "completed"}}}}
+{"emit_inbound": {"jsonrpc": "2.0", "id": 9, "method": "session/request_permission", "params": {"sessionId": "s-1", "toolCall": {"toolCallId": "t2", "title": "Edit a.rs", "kind": "edit", "locations": [{"path": "src/a.rs"}]}, "options": [{"optionId": "yes", "name": "Allow", "kind": "allow_once"}, {"optionId": "no", "name": "Reject", "kind": "reject_once"}]}}}
+{"expect_outbound": {"jsonrpc": "2.0", "id": 9, "result": {"outcome": {"outcome": "selected", "optionId": "no"}}}}
+{"emit_inbound": {"jsonrpc": "2.0", "id": 10, "method": "fs/read_text_file", "params": {"sessionId": "s-1", "path": "/etc/hosts"}}}
+{"expect_outbound": {"jsonrpc": "2.0", "id": 10, "error": {"code": -32601, "message": "nit doesn't offer this"}}}
+{"emit_inbound": {"jsonrpc": "2.0", "method": "session/update", "params": {"sessionId": "s-1", "update": {"sessionUpdate": "agent_message_chunk", "content": {"type": "text", "text": "{\"answer\":"}}}}}
+{"emit_inbound": {"jsonrpc": "2.0", "method": "session/update", "params": {"sessionId": "s-1", "update": {"sessionUpdate": "agent_message_chunk", "content": {"type": "text", "text": " \"4\"}"}}}}}
+{"emit_inbound": {"jsonrpc": "2.0", "method": "session/update", "params": {"sessionId": "s-1", "update": {"sessionUpdate": "usage_update", "used": 10, "size": 100, "cost": {"amount": 0.01, "currency": "USD"}}}}}
+{"emit_inbound": {"jsonrpc": "2.0", "id": 3, "result": {"stopReason": "end_turn"}}}

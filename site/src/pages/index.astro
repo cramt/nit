@@ -1,0 +1,827 @@
+---
+import AskShot from "@/components/AskShot.astro";
+import BigShot from "@/components/BigShot.astro";
+import CommentShot from "@/components/CommentShot.astro";
+import FileRow from "@/components/FileRow.astro";
+import HeroShot from "@/components/HeroShot.astro";
+import Install from "@/components/Install.astro";
+import KeysShot from "@/components/KeysShot.astro";
+import MergeShot from "@/components/MergeShot.astro";
+import RefsShot from "@/components/RefsShot.astro";
+import RereviewShot from "@/components/RereviewShot.astro";
+import SearchShot from "@/components/SearchShot.astro";
+import "@/components/nit.css";
+import icon from "@/assets/icon.svg";
+import Layout from "@/layouts/Home.astro";
+import { Font } from "astro:assets";
+
+// nit: a local, keyboard-first code review tool. The pictures are nit's own UI drawn in HTML
+// (components/), from a real review of nit's learn-from-reviews branch in nit's Night Owl theme.
+
+const REPO = "https://github.com/sidwebworks/nit";
+
+// The features, as cards in a grid of six columns: span is how many columns a card takes from
+// md up, h the most of its window a card shows (a taller one fades out at the bottom). keys are
+// the keys a feature is done with.
+const FEATURES: { title: string; body: string; keys?: string[]; shot: typeof RefsShot; span: string; h: number }[] = [
+	{
+		title: "Go to definition",
+		body: "See where a name is defined and every place it's used, under the line you're reading. Works in 12 languages with nothing to install.",
+		keys: ["g", "d"],
+		shot: RefsShot,
+		span: "md:col-span-4",
+		h: 340,
+	},
+	{
+		title: "Search the repository",
+		body: "Search every file, not only the ones in the diff. Results come as you type, even with 100,000 files.",
+		keys: ["⌘", "⇧", "F"],
+		shot: SearchShot,
+		span: "md:col-span-2",
+		h: 340,
+	},
+	{
+		title: "Large changes open fast",
+		body: "A change across 10,000 files opens in under a second. Lockfiles, generated code and reformatting are set aside.",
+		shot: BigShot,
+		span: "md:col-span-2",
+		h: 450,
+	},
+	{
+		title: "Comments",
+		body: "Comment as you read and post everything as one review at the end. A comment can suggest a change or be marked as a question or a blocker, and drafts are saved as you type.",
+		keys: ["c"],
+		shot: CommentShot,
+		span: "md:col-span-4",
+		h: 450,
+	},
+	{
+		title: "What changed since you looked",
+		body: "When the author pushes a fix, nit shows you the fix instead of the whole file again.",
+		keys: ["v"],
+		shot: RereviewShot,
+		span: "md:col-span-3",
+		h: 240,
+	},
+	{
+		title: "Merge conflicts",
+		body: "Your side, their side and the result next to each other. Pick a side with one key.",
+		shot: MergeShot,
+		span: "md:col-span-3",
+		h: 240,
+	},
+];
+
+// What a person does is free; what an agent does (the AI features, nit mcp) is Pro. These four are the only place the terms are written:
+// BUY is the checkout link for the subscription and LIFETIME_BUY the one for the one-time purchase.
+const PRICE = "$30";
+const BUY = "https://checkout.dodopayments.com/buy/pdt_0NsEuFnJYy0AubfKiizzy?quantity=1";
+const LIFETIME_PRICE = "$90";
+const LIFETIME_BUY = "https://checkout.dodopayments.com/buy/pdt_0NsEuRKwMvRyaSC5hZMfJ?quantity=1";
+
+// The pricing table: what each plan has, in groups. true is a tick, false a dash, text is shown as is.
+const TABLE: { group: string; rows: [string, boolean | string, boolean | string][] }[] = [
+	{
+		group: "Reading the change",
+		rows: [
+			["Go to definition and every use, in 12 languages", true, true],
+			["Search every file in the repository", true, true],
+			["Reformatting, moved code and generated files set aside", true, true],
+			["Only what's new since you last viewed a file", true, true],
+			["Types on hover from your own language server", true, true],
+		],
+	},
+	{
+		group: "Reviewing",
+		rows: [
+			["Comments and suggested changes, posted as one review", true, true],
+			["Checks and the lines CI flagged, beside the code", true, true],
+			["Merge conflicts resolved side by side", true, true],
+			["Every pull request waiting for you, in one queue", true, true],
+		],
+	},
+	{
+		group: "AI",
+		rows: [
+			["Ask about any lines and get an answer under them", false, true],
+			["Co-review: three reviewers, each finding checked against the code", false, true],
+			["Learns what your team's reviewers keep raising", false, true],
+			["Draft comments for you to keep, edit or drop", false, true],
+			["Your comments turned into code by Claude Code", false, true],
+			["nit mcp: eight code tools and five skills for your agent", false, true],
+		],
+	},
+	{
+		group: "Use",
+		rows: [
+			["Commercial work", true, true],
+			["Computers", "Any", "3 per key"],
+			["AI runs on", false, "Your own plan or key"],
+		],
+	},
+];
+
+// Who gets nit Pro free, and the email each button starts: the application is one message.
+const EMAIL = "hello@sidwebworks.com";
+const APPLY = [
+	{ label: "I maintain open source", subject: "nit Pro for an open source maintainer", body: "Project (link):\nMy GitHub username:\nWhat I do on it:\n" },
+	{ label: "I'm a student", subject: "nit Pro for a student", body: "School:\nWhat I study, and until when:\n\n(Please send this from your school address.)\n" },
+];
+
+// How fast nit is, in numbers a reviewer feels.
+const NUMBERS: [string, string][] = [
+	["12", "languages with go to definition, nothing to set up"],
+	["<1 s", "to open a change across 10,000 files"],
+	["100k", "files searched as you type"],
+	["0", "accounts or telemetry"],
+];
+
+// Everything else nit does, a line each. keys are the keys it's done with.
+const MORE: { title: string; body: string; keys?: string[] }[] = [
+	{ title: "Your queue", body: "Pull requests waiting for you, comments you haven't posted, and what changed since you reviewed. A menu bar icon tells you when a new one comes." },
+	{ title: "The pull request, beside the code", keys: ["g", "p"], body: "Its description, its checks and the lines CI flagged." },
+	{ title: "Viewed files sync with GitHub", keys: ["v"], body: "Files you mark are marked on GitHub too, and the marks survive a rebase." },
+	{ title: "Compare with any branch", keys: ["g", "b"], body: "Another branch, a commit, or what you haven't committed yet." },
+	{ title: "Changed words marked", body: "The words that changed are marked, and lines that only moved or reformatted are set aside." },
+	{ title: "Definitions on removed lines", body: "Go to definition works on red lines, so you can see what the deleted code called." },
+	{ title: "Types on hover", body: "Turn on a language server you already have for types, implementations and callers." },
+	{ title: "Take a change back", keys: ["⌘", "⌫"], body: "Puts the base's lines back in your working tree. A toast undoes it." },
+	{ title: "Image diffs", body: "Changed pictures show side by side, with the pixels that differ marked." },
+	{ title: "Open from GitHub", body: "An Open in nit bookmark and nit:// links open a pull request in one click." },
+	{ title: "GitLab and Gitea", body: "No GitHub sign-in? nit opens a pull request with git alone." },
+	{ title: "Your editor and themes", keys: ["o"], body: "Open the line in your editor. Any Shiki theme, one for light and one for dark." },
+];
+
+// nit Pro, a block each.
+const PRO: { title: string; body: string; keys?: string[] }[] = [
+	{ title: "Co-review", body: "Three reviewers read every part of the change: one for what can fail, one for data and concurrency, one for the rest. Each finding is checked against its guards and callers before you see it." },
+	{ title: "Learns from your team's reviews", body: "It reads the review comments on your last 50 merged pull requests and looks for the same issues in new changes." },
+	{ title: "Ask about any lines", keys: ["⌘", "I"], body: "Select lines and ask a question. The answer appears under them and says which code it read." },
+	{ title: "Reading order", body: "For a large change, it suggests which files to read first." },
+	{ title: "Apply comments", body: "Send your comments to Claude Code and it makes the changes they ask for. You review what it did." },
+	{ title: "nit mcp", body: "Gives Claude Code, Codex or Cursor eight code tools and five skills, such as what a change can break, which checks failed, and a library's source at the version you use." },
+];
+
+const FAQ = [
+	{
+		q: "Does my code leave my computer?",
+		a: "Your reviews, drafts and settings stay on your computer. nit talks to GitHub for pull requests and updates. With the AI on, the code it reads goes only to the provider you picked. No telemetry, no account.",
+	},
+	{
+		q: "Do my teammates need nit too?",
+		a: "No. Your review lands on GitHub like any other.",
+	},
+	{
+		q: "What does it need?",
+		a: "macOS or Linux and git. For pull requests, the GitHub CLI signed in, or a token in nit's settings.",
+	},
+	{
+		q: "Which languages does go to definition know?",
+		a: "C and C++, C#, Go, Java, JavaScript, PHP, Python, Ruby, Rust, TypeScript and Zig. Turn on your language server for types on hover.",
+	},
+	{
+		q: "Which AI does it use?",
+		a: "The agent you already pay for, Claude Code or Codex, or an API key: Anthropic, OpenAI, OpenRouter, Ollama and more.",
+	},
+	{
+		q: "It's open source, so what do I pay for?",
+		a: "The ready-made nit, which installs in one line and updates itself. A nit you build from source has the AI features too, with no key. Pro is what pays for the work.",
+	},
+	{
+		q: "What if I stop paying for Pro?",
+		a: "After a year, every version you got while subscribed stays Pro.",
+	},
+];
+
+// Every section: the outer element sets the vertical rhythm, the inner one the measure.
+const box = "mx-auto w-full max-w-6xl px-5 md:px-10";
+const section = "scroll-mt-12 py-24 md:py-32";
+const h2 = "text-[2.25rem]/[1.1] font-semibold tracking-tight text-balance text-fg md:text-[2.75rem]/[1.1]";
+const lede = "text-base text-pretty text-muted md:text-[1.0625rem]";
+---
+
+<Layout
+	title="Code review for power users"
+	description="Go to definition and search across the whole repository, from the keyboard. Free, open source, and it runs on your computer."
+>
+	<Font slot="head" cssVariable="--font-inter" preload={[{ weight: "400" }, { weight: "600" }]} />
+
+	<!-- nit's own bar, under the site's header, stuck to the top once you scroll. -->
+	<div class="sticky top-0 z-30 border-b border-line bg-[#010c16]/80 backdrop-blur-md backdrop-saturate-150">
+		<div class={`${box} flex h-12 items-center gap-7`}>
+			<a href="#top" class="flex items-center gap-2.5 text-[0.9375rem] font-semibold">
+				<img src={icon.src} alt="" width="22" height="22" class="size-5.5" />
+				nit
+			</a>
+			<nav class="flex items-center gap-6 text-sm text-dim max-sm:hidden" aria-label="nit">
+				<a href="#features" class="transition-colors hover:text-fg">Features</a>
+				<a href="#pro" class="transition-colors hover:text-fg">Pro</a>
+				<a href="#pricing" class="transition-colors hover:text-fg">Pricing</a>
+				<a href="#faq" class="transition-colors hover:text-fg">FAQ</a>
+				<a href="/docs/" class="transition-colors hover:text-fg">Docs</a>
+			</nav>
+			<a href="#install" class="btn btn-sm btn-ghost ml-auto">Install</a>
+			<button type="button" popovertarget="nit-menu" aria-label="Menu" class="menu-btn -mr-1.5 grid size-8 place-items-center rounded-md text-muted transition-colors hover:text-fg sm:hidden">
+				<span class="menu-lines" aria-hidden="true"></span>
+			</button>
+		</div>
+	</div>
+	<!-- On a phone the links don't fit the bar: the menu button opens them under it. -->
+	<nav id="nit-menu" popover aria-label="nit" class="nit-menu inset-x-0 top-12 bottom-auto m-0 h-auto w-full max-w-none border-0 border-b border-line bg-[#010c16] px-5 pt-1 pb-3 text-fg sm:hidden">
+		<a href="#features">Features</a>
+		<a href="#pro">Pro</a>
+		<a href="#pricing">Pricing</a>
+		<a href="#faq">FAQ</a>
+		<a href="/docs/">Docs</a>
+	</nav>
+
+	<section id="top" class="relative isolate scroll-mt-12 overflow-hidden">
+		<div class="hero-glow pointer-events-none absolute inset-x-0 top-0 -z-10 h-[60rem]" aria-hidden="true"></div>
+		<div class={`${box} flex flex-col items-center pt-20 text-center md:pt-28`}>
+			<a href="#pro" class="rise group inline-flex h-7 items-center gap-2 rounded-full bg-white/4 pr-3 pl-1 text-sm text-muted inset-ring inset-ring-white/8 transition-colors hover:text-fg" style="--i:0">
+				<span class="rounded-full bg-[#82aaff]/15 px-2 py-0.5 text-xs font-medium text-[#b4c9ff]">New</span>
+				Learns from your past reviews
+				<span class="text-dim transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span>
+			</a>
+			<h1 class="rise mt-8 max-w-[16ch] text-5xl font-semibold tracking-tight text-balance text-fg sm:text-7xl" style="--i:1">
+				Code review <br class="max-sm:hidden" />for power users.
+			</h1>
+			<p class="rise mt-6 max-w-[44ch] text-lg text-pretty text-muted" style="--i:2">
+				Follow any name in a pull request to where it's defined and used, and search every file in the repository. It runs on your computer, and everything has a key.
+			</p>
+			<div id="install" class="rise mt-10 w-full max-w-[30rem] scroll-mt-28 text-left" style="--i:3">
+				<Install name="install" />
+			</div>
+			<p class="rise mt-4 text-sm text-dim" style="--i:3"><a href={REPO} class="link">Open source</a> · macOS and Linux · No account</p>
+		</div>
+		<div class="rise mx-auto mt-16 w-full max-w-[80rem] px-3 pb-24 md:mt-20 md:px-10 md:pb-32" style="--i:4" data-anim>
+			<HeroShot />
+		</div>
+	</section>
+
+	<FileRow name="features.md" add={FEATURES.length + 1} />
+	<section id="features" class={section}>
+		<div class={box}>
+			<h2 class={`${h2} max-w-[20ch]`}>The diff, with your editor's tools.</h2>
+			<p class={`${lede} mt-5 max-w-[48ch]`}>Most review tools show only the lines that changed. In nit you can follow any name to where it's defined and used.</p>
+			<div class="mt-14 grid gap-4 md:grid-cols-6">
+				{
+					FEATURES.map((f) => (
+						<article class:list={["feature flex flex-col", f.span]} data-anim>
+							<div class="flex items-start justify-between gap-4 p-7 pb-0 md:p-8 md:pb-0">
+								<div>
+									<h3 class="text-[1.0625rem] font-semibold text-fg">{f.title}</h3>
+									<p class="mt-2 max-w-[52ch] text-sm/6 text-pretty text-muted">{f.body}</p>
+								</div>
+								{f.keys && (
+									<p class="flex shrink-0 gap-1 max-sm:hidden">
+										{f.keys.map((k) => (
+											<kbd class="kbd">{k}</kbd>
+										))}
+									</p>
+								)}
+							</div>
+							<div class="feature-shot" style={`--cap:${f.h}px`}>
+								<f.shot />
+							</div>
+						</article>
+					))
+				}
+				<article class="feature flex flex-col md:col-span-6 md:grid md:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] md:items-center" data-anim>
+					<div class="p-7 md:p-10">
+						<h3 class="text-[1.0625rem] font-semibold text-fg">A key for everything</h3>
+						<p class="mt-2 text-sm/6 text-pretty text-muted">
+							j and k for files, n and p for changes, <kbd class="kbd">⌘K</kbd> for everything else. Every shortcut can be changed.
+						</p>
+					</div>
+					<div class="px-7 pb-8 md:py-10 md:pr-10 md:pl-0">
+						<KeysShot />
+					</div>
+				</article>
+			</div>
+		</div>
+		<div data-end></div>
+	</section>
+
+	<FileRow name="more.md" add={NUMBERS.length + MORE.length} />
+	<section class={section}>
+		<div class={box}>
+			<h2 class={`${h2} max-w-[20ch]`}>Made for big repositories.</h2>
+			<p class={`${lede} mt-5 max-w-[48ch]`}>nit is one small program on your computer, and it stays fast in large monorepos.</p>
+			<dl class="mt-14 grid grid-cols-2 gap-x-8 gap-y-10 lg:grid-cols-4">
+				{
+					NUMBERS.map(([n, label]) => (
+						<div class="flex flex-col-reverse justify-end gap-2 border-t border-line pt-6">
+							<dt class="text-sm text-pretty text-muted">{label}</dt>
+							<dd class="text-4xl font-semibold tracking-tight tabular-nums text-fg">{n}</dd>
+						</div>
+					))
+				}
+			</dl>
+
+			<h3 class="mt-24 text-xl font-semibold tracking-tight text-fg">Also in nit</h3>
+			<dl class="mt-8 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+				{
+					MORE.map((m) => (
+						<div class="border-t border-line pt-5">
+							<dt class="flex items-center justify-between gap-4 text-[0.9375rem] font-medium text-fg">
+								{m.title}
+								{m.keys && (
+									<span class="flex shrink-0 gap-1">
+										{m.keys.map((k) => (
+											<kbd class="kbd">{k}</kbd>
+										))}
+									</span>
+								)}
+							</dt>
+							<dd class="mt-1.5 text-sm/6 text-pretty text-muted">{m.body}</dd>
+						</div>
+					))
+				}
+			</dl>
+		</div>
+		<div data-end></div>
+	</section>
+
+	<FileRow name="pro.md" add={PRO.length} />
+	<section id="pro" class={section}>
+		<div class={box}>
+			<div class="feature grid md:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]" data-anim>
+				<div class="flex flex-col p-7 md:p-12">
+					<p class="text-sm font-medium text-[#82aaff]">nit Pro</p>
+					<h2 class="mt-3 max-w-[16ch] text-[2rem]/[1.1] font-semibold tracking-tight text-balance text-fg md:text-[2.5rem]/[1.1]">Ask about the lines you're reading.</h2>
+					<p class={`${lede} mt-5 max-w-[44ch]`}>
+						Select some code, press ⌘I and ask. nit reads the code around it before answering, and anything worth raising becomes a draft comment for you to edit or drop.
+					</p>
+					<p class="mt-auto border-t border-line pt-5 text-sm text-pretty text-muted max-md:mt-8">
+						Uses your Claude Code or Codex plan, an API key, or a local model. nit adds no AI fees.
+					</p>
+				</div>
+				<div class="pro-shot">
+					<AskShot />
+				</div>
+			</div>
+			<dl class="mt-14 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+				{
+					PRO.map((m) => (
+						<div class="border-t border-line pt-5">
+							<dt class="flex items-center justify-between gap-4 text-[0.9375rem] font-medium text-fg">
+								{m.title}
+								{m.keys && (
+									<span class="flex shrink-0 gap-1">
+										{m.keys.map((k) => (
+											<kbd class="kbd">{k}</kbd>
+										))}
+									</span>
+								)}
+							</dt>
+							<dd class="mt-1.5 text-sm/6 text-pretty text-muted">{m.body}</dd>
+						</div>
+					))
+				}
+			</dl>
+			<p class="mt-12 flex flex-wrap items-center gap-x-6 gap-y-3">
+				<a href="#pricing" class="btn btn-sm btn-ghost">See pricing</a>
+				<span class="text-sm text-dim">{PRICE} a year, after a free trial.</span>
+			</p>
+		</div>
+		<div data-end></div>
+	</section>
+
+	<FileRow name="pricing.md" add={2} />
+	<section id="pricing" class={section}>
+		<div class={box}>
+			<h2 class={`${h2} max-w-[20ch]`}>Pricing</h2>
+			<p class={`${lede} mt-5 max-w-[48ch]`}>Everything you do yourself is free. Pro adds the AI features and starts with a free trial.</p>
+
+			<div class="-mx-5 mt-14 overflow-x-auto md:-mx-10">
+				<div class="inline-block min-w-full px-5 align-middle md:px-10">
+					<table class="plans w-full">
+						<colgroup>
+							<col />
+							<col class="plan-col" />
+							<col class="plan-col" />
+						</colgroup>
+						<thead>
+							<tr>
+								<td></td>
+								<th scope="col" class="plan-head">
+									<div class="flex h-full flex-col justify-between gap-5">
+										<div>
+											<p class="plan-name text-sm font-medium text-fg">Free</p>
+											<p class="mt-2 flex items-baseline gap-1.5">
+												<span class="text-3xl font-semibold tracking-tight tabular-nums text-fg sm:text-4xl">$0</span>
+											</p>
+											<p class="mt-1 text-sm text-dim">forever</p>
+										</div>
+										<a href="#install" class="btn btn-sm btn-ghost w-full justify-center px-2 whitespace-nowrap">Install</a>
+									</div>
+								</th>
+								<th scope="col" class="plan-head">
+									<div class="flex h-full flex-col justify-between gap-5">
+										<div>
+											<p class="plan-name flex flex-wrap content-start items-center gap-x-2 gap-y-1 text-sm font-medium text-fg">
+												Pro
+												<span class="rounded-full bg-[#82aaff]/15 px-1.5 py-px text-xs font-medium text-[#b4c9ff]">Free trial</span>
+											</p>
+											<p class="mt-2 flex items-baseline gap-1.5">
+												<span class="text-3xl font-semibold tracking-tight tabular-nums text-fg sm:text-4xl">{PRICE}</span>
+											</p>
+											<p class="mt-1 text-sm text-dim">a year</p>
+										</div>
+										<a href={BUY} class="btn btn-sm btn-primary w-full justify-center px-2 whitespace-nowrap">Buy Pro</a>
+									</div>
+								</th>
+							</tr>
+						</thead>
+						{
+							TABLE.map((g) => (
+								<tbody>
+									<tr>
+										<th scope="colgroup" class="group-head">
+											{g.group}
+										</th>
+										<td />
+										<td />
+									</tr>
+									{g.rows.map(([name, free, pro]) => (
+										<tr class="row">
+											<th scope="row">{name}</th>
+											{[free, pro].map((v) => (
+												<td>
+													{v === true ? (
+														<span class="tick" role="img" aria-label="Included" />
+													) : v === false ? (
+														<span class="dash" role="img" aria-label="Not included" />
+													) : (
+														v
+													)}
+												</td>
+											))}
+										</tr>
+									))}
+								</tbody>
+							))
+						}
+					</table>
+				</div>
+			</div>
+
+			<div class="mt-12 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-line pt-8">
+				<p class="text-sm text-pretty text-muted">
+					Rather pay once? <a href={LIFETIME_BUY} class="link font-medium text-fg">{LIFETIME_PRICE} for good</a>. Maintain open source or a student? Pro is free:
+				</p>
+				<p id="free" class="flex flex-wrap gap-2">
+					{
+						APPLY.map((a) => (
+							<a href={`mailto:${EMAIL}?subject=${encodeURIComponent(a.subject)}&body=${encodeURIComponent(a.body)}`} class="btn btn-sm btn-ghost">
+								{a.label}
+							</a>
+						))
+					}
+				</p>
+			</div>
+		</div>
+		<div data-end></div>
+	</section>
+
+	<FileRow name="faq.md" add={FAQ.length} />
+	<section id="faq" class={section}>
+		<div class={`${box} grid gap-x-16 gap-y-10 md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]`}>
+			<div>
+				<h2 class={h2}>Questions</h2>
+				<p class={`${lede} mt-5`}>
+					Something else? <a href={`mailto:${EMAIL}`} class="link text-fg">Email me</a>{" or "}<a href={`${REPO}/issues`} class="link text-fg">open an issue</a>.
+				</p>
+			</div>
+			<div class="divide-y divide-line border-y border-line">
+				{
+					FAQ.map((f) => (
+						<details class="faq group">
+							<summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-base font-medium text-fg">
+								{f.q}
+								<span class="faq-plus text-dim" aria-hidden="true" />
+							</summary>
+							<p class="max-w-[60ch] pb-6 text-base text-pretty text-muted">{f.a}</p>
+						</details>
+					))
+				}
+			</div>
+		</div>
+		<div data-end></div>
+	</section>
+
+	<FileRow name="install.md" add={1} />
+	<section class="relative isolate overflow-hidden">
+		<div class="end-glow pointer-events-none absolute inset-0 -z-10" aria-hidden="true"></div>
+		<div class={`${box} flex flex-col items-center py-28 text-center md:py-36`}>
+			<img src={icon.src} alt="" width="56" height="56" class="size-14" />
+			<h2 class={`${h2} mt-8 max-w-[20ch]`}>Install nit</h2>
+			<p class={`${lede} mt-4`}>Free and open source, on macOS and Linux.</p>
+			<div class="mt-10 w-full max-w-[30rem] text-left">
+				<Install name="install-again" />
+			</div>
+			<p class="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm">
+				<a href={`${REPO}/releases`} class="link text-muted hover:text-fg">Releases ↗</a>
+				<a href={`${REPO}/issues`} class="link text-muted hover:text-fg">Report a problem ↗</a>
+			</p>
+		</div>
+		<div data-end></div>
+	</section>
+</Layout>
+
+<style is:global>
+	/* The hero comes in once, in order: --i is each part's place. */
+	.rise {
+		animation: rise 700ms var(--ease-out) both;
+		animation-delay: calc(var(--i, 0) * 70ms);
+	}
+	@keyframes rise {
+		from {
+			opacity: 0;
+			transform: translateY(8px);
+			filter: blur(4px);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.rise {
+			animation: none;
+		}
+	}
+
+	/* Light from above, behind the hero's window and the last section. */
+	.hero-glow {
+		background:
+			radial-gradient(46% 34% at 50% 64%, rgb(130 170 255 / 13%), transparent 70%),
+			radial-gradient(36% 26% at 62% 58%, rgb(199 146 234 / 9%), transparent 70%),
+			radial-gradient(70% 40% at 50% 0%, rgb(214 222 235 / 5%), transparent 70%);
+	}
+	.end-glow {
+		background: radial-gradient(45% 60% at 50% 100%, rgb(130 170 255 / 12%), transparent 70%);
+	}
+
+	/* A card: a little lighter than the page, with a faint ring. Its layout (flex or grid) is set in
+	   Tailwind classes, which a style here would outrank. */
+	.feature {
+		position: relative;
+		overflow: hidden;
+		border-radius: var(--radius-card);
+		background: #041a2b;
+		box-shadow:
+			inset 0 0 0 1px rgb(214 222 235 / 8%),
+			inset 0 1px 0 rgb(214 222 235 / 6%);
+	}
+	/* A card's picture: the nit window sits in the bottom-right corner, running off the card's right
+	   edge. It keeps its own height, up to --cap, and fades out if it is taller. */
+	.feature-shot {
+		display: flex;
+		flex: 1 1 auto;
+		flex-direction: column;
+		max-height: var(--cap);
+		padding: 28px 0 0 28px;
+		overflow: hidden;
+	}
+	.feature-shot:has(> .n-ui) > .n-ui {
+		flex: 1 0 auto;
+		width: max(100%, 560px);
+		border-radius: 12px 0 0 0;
+	}
+	/* On a phone the window would lose over a third of itself off the card's edge: it fits the card
+	   instead, and its own code is cut at the window's edge as a narrow window cuts it. */
+	@media (max-width: 639px) {
+		.feature-shot {
+			padding: 20px 16px 0;
+		}
+		.feature-shot:has(> .n-ui) > .n-ui {
+			width: 100%;
+			border-radius: 12px 12px 0 0;
+		}
+		.pro-shot {
+			padding: 20px 16px;
+		}
+	}
+	.feature-shot.cut {
+		mask-image: linear-gradient(to bottom, black calc(100% - 64px), transparent);
+	}
+
+	/* The Pro card's picture: the whole window, centred in its half, on a darker well. */
+	.pro-shot {
+		display: grid;
+		place-items: center;
+		padding: 28px;
+		background: rgb(1 12 22 / 45%);
+		box-shadow: inset 1px 0 0 rgb(214 222 235 / 8%);
+	}
+	@media (max-width: 767px) {
+		.pro-shot {
+			box-shadow: inset 0 1px 0 rgb(214 222 235 / 8%);
+		}
+	}
+	.pro-shot > .n-ui {
+		width: 100%;
+		max-width: 40rem;
+	}
+
+	/* The plans: one table, the plans' names, prices and buttons at the head of their columns, then a
+	   line per feature with a tick or a dash. */
+	.plans {
+		table-layout: fixed;
+		border-collapse: separate;
+		border-spacing: 0;
+		font-size: 0.875rem;
+	}
+	.plans .plan-col {
+		width: 13rem;
+	}
+	@media (max-width: 639px) {
+		.plans .plan-col {
+			width: 5.5rem;
+		}
+		/* Above the base padding these rules set later in the file. */
+		.plans tr > .plan-head,
+		.plans .row > td {
+			padding-inline: 8px;
+		}
+		/* "Pro" and its trial badge take two lines here: Free's name keeps the prices level. */
+		.plans .plan-name {
+			min-height: 2.75rem;
+		}
+	}
+	/* Pro's column, one lit strip from its head to the last row. */
+	.plans tr > :nth-child(3) {
+		background: rgb(130 170 255 / 5%);
+	}
+	.plans thead tr > :nth-child(3) {
+		border-radius: 12px 12px 0 0;
+	}
+	.plans tbody:last-of-type tr:last-child > :nth-child(3) {
+		border-radius: 0 0 12px 12px;
+	}
+	.plans .plan-head {
+		height: 1px;
+		padding: 20px 16px 24px;
+		vertical-align: bottom;
+		text-align: left;
+		font-weight: 400;
+	}
+	.plans .group-head {
+		padding: 32px 0 12px;
+		text-align: left;
+		font-size: 0.8125rem;
+		font-weight: 500;
+		white-space: nowrap;
+		color: var(--color-fg);
+	}
+	.plans .row > * {
+		border-top: 1px solid var(--color-line);
+	}
+	.plans .row th {
+		padding: 12px 16px 12px 0;
+		text-align: left;
+		font-weight: 400;
+		color: var(--color-muted);
+	}
+	.plans .row td {
+		padding: 12px 16px;
+		color: var(--color-fg);
+	}
+	.tick,
+	.dash {
+		display: inline-block;
+		vertical-align: middle;
+	}
+	.tick {
+		width: 16px;
+		height: 16px;
+		background: #82aaff;
+		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.4 6.6 11.4 12.5 4.8' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+	}
+	.dash {
+		width: 10px;
+		height: 1.5px;
+		border-radius: 1px;
+		background: rgb(214 222 235 / 22%);
+	}
+
+	.faq summary::-webkit-details-marker {
+		display: none;
+	}
+	.faq-plus {
+		position: relative;
+		flex: none;
+		width: 12px;
+		height: 12px;
+	}
+	.faq-plus::before,
+	.faq-plus::after {
+		content: "";
+		position: absolute;
+		inset: 5.25px 0;
+		border-radius: 1px;
+		background: currentColor;
+		transition: transform 200ms var(--ease-out);
+	}
+	.faq-plus::after {
+		transform: rotate(90deg);
+	}
+	.faq[open] .faq-plus::after {
+		transform: rotate(0deg);
+	}
+
+	/* The phone menu: two lines that turn into a cross while it's open. */
+	.menu-lines,
+	.menu-lines::before {
+		display: block;
+		width: 16px;
+		height: 1.5px;
+		border-radius: 1px;
+		background: currentColor;
+		transition: transform 200ms var(--ease-out);
+	}
+	.menu-lines {
+		transform: translateY(-2.75px);
+	}
+	.menu-lines::before {
+		content: "";
+		transform: translateY(5.5px);
+	}
+	body:has(.nit-menu:popover-open) .menu-lines {
+		transform: rotate(45deg);
+	}
+	body:has(.nit-menu:popover-open) .menu-lines::before {
+		transform: rotate(-90deg);
+	}
+	.nit-menu > a {
+		display: flex;
+		align-items: center;
+		height: 44px;
+		font-size: 0.9375rem;
+		color: var(--color-muted);
+		transition: color 150ms;
+	}
+	.nit-menu > a:active,
+	.nit-menu > a:hover {
+		color: var(--color-fg);
+	}
+	.nit-menu > a + a {
+		border-top: 1px solid var(--color-line);
+	}
+	.nit-menu {
+		opacity: 0;
+		transform: translateY(-4px);
+		transition:
+			opacity 180ms var(--ease-out),
+			transform 180ms var(--ease-out),
+			overlay 180ms allow-discrete,
+			display 180ms allow-discrete;
+	}
+	.nit-menu:popover-open {
+		opacity: 1;
+		transform: none;
+		@starting-style {
+			opacity: 0;
+			transform: translateY(-4px);
+		}
+	}
+	.nit-menu::backdrop {
+		background: rgb(0 0 0 / 40%);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.nit-menu,
+		.menu-lines,
+		.menu-lines::before {
+			transition: none;
+		}
+	}
+</style>
+
+<script>
+	// A link in the phone menu goes to its section, and the menu closes behind it.
+	const menu = document.getElementById("nit-menu");
+	menu?.addEventListener("click", (event) => {
+		if ((event.target as Element).closest("a")) menu.hidePopover();
+	});
+
+	// Each file row ticks Viewed once its part of the page has been scrolled to its end, and stays ticked.
+	const rows = [...document.querySelectorAll<HTMLElement>("[data-file-row]")];
+	const ends = [...document.querySelectorAll<HTMLElement>("[data-end]")];
+	const observer = new IntersectionObserver((entries) => {
+		for (const entry of entries) {
+			if (!entry.isIntersecting && entry.boundingClientRect.top > 0) continue;
+			rows[ends.indexOf(entry.target as HTMLElement)]?.setAttribute("data-viewed", "");
+			observer.unobserve(entry.target);
+		}
+	});
+	for (const end of ends) observer.observe(end);
+
+	// A card's window that is taller than the card shows fades out at the bottom.
+	for (const shot of document.querySelectorAll<HTMLElement>(".feature-shot")) {
+		shot.classList.toggle("cut", shot.scrollHeight > shot.clientHeight + 1);
+	}
+
+	// Mockups loop only while they're on screen.
+	const motion = new IntersectionObserver((entries) => {
+		for (const entry of entries) entry.target.toggleAttribute("data-playing", entry.isIntersecting);
+	});
+	for (const el of document.querySelectorAll("[data-anim]")) motion.observe(el);
+</script>

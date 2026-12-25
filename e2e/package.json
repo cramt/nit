@@ -1,0 +1,10 @@
+{
+  "name": "nit-e2e",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@e2e-dev/web": "0.17.0",
+    "@types/node": "24",
+    "e2e": "0.25.0"
+  }
+}

@@ -1,0 +1,21 @@
+---
+source: nit-core/tests/fixtures.rs
+expression: out
+---
+definitions
+  4:0-5:0 macro LIMIT @4:8 internal
+  6:0-40:1 module sample @6:10 internal
+  8:0-8:30 type Mode @8:11 exported
+  10:0-13:1 class Point @10:7 exported
+  16:0-25:1 class Store @16:6 exported
+  18:11-18:68 function Store @18:11 exported
+  19:10-19:29 method ~Store @19:10 exported
+  20:11-20:52 function get @20:11 internal
+  21:15-21:22 function empty @21:15 internal
+  28:9-28:51 method empty @28:19 exported
+  30:0-30:25 type Id @30:22 internal
+  31:0-31:25 type Name @31:6 internal
+  33:11-33:46 function helper @33:11 exported
+  35:0-38:1 class Bits @35:6 exported
+  42:4-42:48 function main @42:4 exported
+identifiers: 53

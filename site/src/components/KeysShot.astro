@@ -1,0 +1,100 @@
+---
+// The command palette over the review, with the everyday keys above it.
+const KEYS = [
+	["j", "k", "files"],
+	["n", "p", "changes"],
+	["c", null, "comment"],
+	["v", null, "viewed"],
+] as const;
+const ACTIONS = [
+	["Submit your review", "⌘⇧↵", true],
+	["Comment now, on its own", "⌥⌘↵", false],
+	["The pull request: checks and description", "g p", false],
+	["Compare with another branch", "g b", false],
+	["Open this line in your editor", "o", false],
+] as const;
+---
+
+<div class="n-ui grid gap-5">
+	<div class="flex flex-wrap justify-center gap-x-5 gap-y-3">
+		{
+			KEYS.map(([a, b, label], i) => (
+				<span class="flex items-center gap-1.5 text-[12px] n-dim">
+					<span class="keycap" style={`animation-delay:${i * 2 * 0.35}s`}>{a}</span>
+					{b && <span class="keycap" style={`animation-delay:${(i * 2 + 1) * 0.35}s`}>{b}</span>}
+					<span class="ml-0.5">{label}</span>
+				</span>
+			))
+		}
+	</div>
+	<div class="n-win mx-auto w-full max-w-[30rem]">
+		<div class="flex items-center gap-2.5 border-b border-[var(--n-line)] px-3.5 py-3">
+			<span class="n-dim">›</span>
+			<span><span class="n-mono kq">sub</span><span class="inline-block h-4 translate-y-[3px] animate-pulse bg-[var(--n-accent)]" style="width:1.5px;margin-left:1px"></span></span>
+			<span class="ml-auto n-key">⌘K</span>
+		</div>
+		<div class="p-1.5">
+			{
+				ACTIONS.map(([label, key, on]) => (
+					<div class="n-row !py-2 text-[12.5px]" data-on={on || undefined}>
+						<span class="flex-1">{label}</span>
+						{key.split(" ").map((k) => (
+							<span class="n-key">{k}</span>
+						))}
+					</div>
+				))
+			}
+		</div>
+	</div>
+</div>
+
+<style>
+	.keycap {
+		animation: keycap var(--loop) var(--ease-out) infinite;
+		display: inline-grid;
+		place-items: center;
+		width: 34px;
+		height: 34px;
+		border: 1px solid rgb(255 255 255 / 14%);
+		border-radius: 8px;
+		background: linear-gradient(#12304a, #0a2338);
+		box-shadow:
+			0 1px 0 rgb(255 255 255 / 8%) inset,
+			0 2px 0 #000a12;
+		color: #fff;
+		font-family: var(--font-mono);
+		font-size: 14px;
+	}
+	@keyframes keycap {
+		0%,
+		5%,
+		100% {
+			transform: none;
+		}
+		2% {
+			transform: translateY(2px);
+			border-color: #82aaff;
+			box-shadow: 0 0 0 #000a12;
+			color: #82aaff;
+		}
+	}
+	.kq {
+		display: inline-block;
+		width: 3ch;
+		overflow: hidden;
+		vertical-align: bottom;
+		white-space: nowrap;
+		animation: kq var(--loop) infinite;
+	}
+	@keyframes kq {
+		0%,
+		50% {
+			width: 0;
+			animation-timing-function: steps(3, end);
+		}
+		58%,
+		100% {
+			width: 3ch;
+		}
+	}
+</style>

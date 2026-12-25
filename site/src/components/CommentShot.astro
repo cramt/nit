@@ -1,0 +1,112 @@
+---
+// A draft comment with a suggested change, and the review it waits in.
+import Line from "./Line.astro";
+---
+
+<div class="n-ui n-win">
+	<div class="n-code-block">
+		<Line n="305" k="add"><i class="c">/// requests merged earlier: for measuring it on ones it hasn't read.</i></Line>
+		<Line n="306" k="add"><i class="k">pub</i>(<i class="k">super</i>) <i class="k">async fn</i> <i class="f">learn</i>(State(s): <i class="f">State</i>&lt;<i class="f">Arc</i>&lt;<i class="f">AppState</i>&gt;&gt;, Json(body): <i class="f">Json</i>&lt;<i class="f">Value</i>&gt;) -&gt; <i class="f">ApiResult</i> {"{"}</Line>
+		<Line n="307" k="add" i={2}><i class="k">let</i> before = body.<i class="f">get</i>(<i class="s">"before"</i>).<i class="f">and_then</i>(Value::as_str);</Line>
+		<Line n="308" k="add" i={2}><i class="k">if</i> before.<i class="f">is_some_and</i>(|day| !<i class="f">is_day</i>(day)) {"{"}</Line>
+		<Line n="309" k="add" i={4}><i class="k">return</i> <i class="f">Err</i>(<i class="f">fail</i>(<i class="f">400</i>, <i class="s">"before is a day: YYYY-MM-DD"</i>));</Line>
+		<div class="n-card cm-card">
+			<div class="n-card-head">
+				<span class="size-1.5 rounded-full bg-[#82aaff]"></span>
+				<span class="swap font-medium"><span class="swap-a">Draft</span><span class="swap-b">Pending</span></span>
+				<span class="n-label" data-label="suggestion">suggestion</span>
+				<span class="n-dim">Line 309 · just now</span>
+			</div>
+			<p class="px-3 pb-2.5 leading-relaxed">"a day: YYYY-MM-DD" reads like the format's name. An example says it at a glance.</p>
+			<div class="mx-3 mb-3 overflow-hidden rounded-lg border border-[var(--n-line)]">
+				<p class="bg-[var(--n-raised)] px-3 py-1.5 text-[12px] n-dim">Suggested change</p>
+				<div class="n-code-block !py-1 !text-[12px]">
+					<Line n="−" k="del" i={4}><i class="k">return</i> <i class="f">Err</i>(<i class="f">fail</i>(<i class="f">400</i>, <i class="s">"before <i class="wd">is a day: YYYY-MM-DD</i>"</i>));</Line>
+					<Line n="+" k="add" i={4}><i class="k">return</i> <i class="f">Err</i>(<i class="f">fail</i>(<i class="f">400</i>, <i class="s">"before <i class="wa">takes a day, like 2026-12-21</i>"</i>));</Line>
+				</div>
+			</div>
+		</div>
+		<Line n="310" k="add" i={2}>{"}"}</Line>
+		<Line n="311" k="add" i={2}><i class="c">// Said before reading GitHub, which takes a while.</i></Line>
+	</div>
+	<div class="flex items-center gap-2.5 border-t border-[var(--n-line)] px-3.5 py-2.5">
+		<span class="font-medium">Your review</span>
+		<span class="n-dim"><span class="swap"><span class="swap-a">3</span><span class="swap-b">4</span></span> comments waiting</span>
+		<span class="ml-auto flex items-center gap-2">
+			<span class="n-btn">Approve</span>
+			<span class="n-btn n-btn-primary cm-submit">Submit <span class="opacity-60">⌘⇧↵</span></span>
+		</span>
+	</div>
+</div>
+
+<style>
+	.cm-card {
+		transform-origin: top left;
+		animation: cm-card var(--loop) var(--ease-out) infinite;
+	}
+	@keyframes cm-card {
+		0%,
+		8% {
+			opacity: 0;
+			transform: translateY(-6px) scale(0.97);
+		}
+		14%,
+		94% {
+			opacity: 1;
+			transform: none;
+		}
+		100% {
+			opacity: 0;
+		}
+	}
+	/* Two words in one place: the first shows, then the second takes over. */
+	.swap {
+		display: inline-grid;
+	}
+	.swap > * {
+		grid-area: 1 / 1;
+	}
+	.swap-a {
+		opacity: 0;
+		animation: swap-a var(--loop) infinite;
+	}
+	.swap-b {
+		animation: swap-b var(--loop) infinite;
+	}
+	@keyframes swap-a {
+		0%,
+		48% {
+			opacity: 1;
+		}
+		52%,
+		100% {
+			opacity: 0;
+		}
+	}
+	@keyframes swap-b {
+		0%,
+		48% {
+			opacity: 0;
+			transform: translateY(3px);
+		}
+		52%,
+		100% {
+			opacity: 1;
+			transform: none;
+		}
+	}
+	.cm-submit {
+		animation: cm-submit var(--loop) var(--ease-out) infinite;
+	}
+	@keyframes cm-submit {
+		0%,
+		47%,
+		56%,
+		100% {
+			transform: none;
+		}
+		50% {
+			transform: scale(0.94);
+		}
+	}
+</style>

@@ -1,0 +1,61 @@
+---
+// The page's <head>: each layout adds its own SEO tags through Shell's "head" slot.
+import { BLOG_URL, pageTitle, SITE_URL } from "./links";
+import { Font } from "astro:assets";
+import { COLORS } from "./tokens";
+
+interface Props {
+	title?: string;
+	siteTitle: string;
+	rss?: string;
+	/** An SVG icon of this site's own, in place of sidwebworks.com's icons and manifest. */
+	icon?: string;
+}
+
+const { title, siteTitle, rss, icon } = Astro.props;
+
+// Everything loads in the background as soon as a page opens, no hover needed. The nav's
+// pages on this site prerender (Chrome keeps at most 10, so not every link), and every
+// other link to either site is prefetched. Browsers can't prerender across sites, only
+// prefetch, and only when you have no cookies there.
+const other = [SITE_URL, BLOG_URL].map((u) => new URL(u).origin).find((o) => o !== Astro.site!.origin)!;
+const skip = [{ not: { href_matches: "/_emdash/*" } }, { not: { selector_matches: "[target], [download]" } }];
+const speculation = {
+	prerender: [{ where: { and: [{ href_matches: "/*" }, { selector_matches: "nav a" }, ...skip] }, eagerness: "immediate" }],
+	prefetch: [{ where: { and: [{ or: [{ href_matches: "/*" }, { href_matches: `${other}/*` }] }, ...skip] }, eagerness: "immediate" }],
+};
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="theme-color" content={COLORS.bg} />
+{
+	icon ? (
+		<link rel="icon" href={icon} type="image/svg+xml" />
+	) : (
+		<>
+			<link rel="icon" href="/favicon.ico" type="image/x-icon" />
+			<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+			<link rel="manifest" href="/site.webmanifest" />
+		</>
+	)
+}
+{rss && <link rel="alternate" type="application/rss+xml" title={siteTitle} href={new URL(rss, Astro.site)} />}
+
+<link rel="preconnect" href={other} />
+<script type="speculationrules" is:inline set:html={JSON.stringify(speculation)} />
+<Font cssVariable="--font-plex-sans" preload={[{ weight: "400" }]} />
+<Font cssVariable="--font-plex-serif" preload={[{ weight: "400" }]} />
+<Font cssVariable="--font-plex-mono" />
+
+<!-- Entrances (.rise) wait for the real fonts, with a timeout so a slow font never blocks the page. -->
+<script is:inline>
+	(function () {
+		var done = function () { document.documentElement.classList.add("ready"); };
+		setTimeout(done, 300);
+		if (document.fonts) document.fonts.ready.then(done);
+	})();
+</script>
+<noscript><style>.rise { animation: none !important; }</style></noscript>
+
+<title>{pageTitle(title, siteTitle)}</title>

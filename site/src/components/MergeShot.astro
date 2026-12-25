@@ -1,0 +1,106 @@
+---
+// A stopped merge: both sides above, the result below, a key for each choice.
+import Line from "./Line.astro";
+---
+
+<div class="n-ui n-win">
+	<div class="n-bar">
+		<span class="size-1.5 rounded-full bg-[var(--n-red)]"></span>
+		<span class="font-medium">Merging origin/coreview-sweep</span>
+		<span class="n-dim">· conflict 2 of 3 in CoReviewCard.tsx</span>
+	</div>
+	<div class="grid grid-cols-2 border-b border-[var(--n-line)]">
+		<div class="border-r border-[var(--n-line)]">
+			<p class="flex items-center gap-2 px-3.5 pt-2.5 text-[12px] n-dim"><span class="n-key">1</span>Yours · learn-from-reviews</p>
+			<div class="n-code-block !text-[12px]">
+				<Line n="149" k="sel"><i class="f">setState</i>({"{"} agentOpen: <i class="k">false</i> {"}"});</Line>
+				<Line n="150" k="sel"><i class="c">// A place named without a line (or with one that didn't parse) opens at the file's top.</i></Line>
+				<Line n="151" k="sel">navigation.<i class="f">openLocation</i>({"{"} path, line: <i class="k">typeof</i> line === <i class="s">"number"</i> &amp;&amp; Number.<i class="f">isFinite</i>(line) ? line : <i class="f">1</i> {"}"});</Line>
+			</div>
+		</div>
+		<div>
+			<p class="flex items-center gap-2 px-3.5 pt-2.5 text-[12px] n-dim"><span class="n-key">2</span>Theirs · origin/coreview-sweep</p>
+			<div class="n-code-block !text-[12px]">
+				<Line n="121"><i class="f">setState</i>({"{"} coreviewOpen: <i class="k">false</i>, coreviewFull: <i class="k">false</i>, agentOpen: <i class="k">false</i> {"}"});</Line>
+				<Line n="122">navigation.<i class="f">openLocation</i>({"{"} path, line: line ?? <i class="f">1</i> {"}"});</Line>
+			</div>
+		</div>
+	</div>
+	<p class="flex items-center gap-2 px-3.5 pt-2.5 text-[12px] n-dim"><span class="n-key mg-key">3</span>Both, then edit · the result</p>
+	<div class="n-code-block !text-[12px]">
+		<Line n="149" k="add" class="mg-res"><i class="f">setState</i>({"{"} <i class="wa">coreviewOpen: <i class="k">false</i>, coreviewFull: <i class="k">false</i>, </i>agentOpen: <i class="k">false</i> {"}"});</Line>
+		<Line n="150"><i class="c">// A place named without a line (or with one that didn't parse) opens at the file's top.</i></Line>
+		<Line n="151">navigation.<i class="f">openLocation</i>({"{"} path, line: <i class="k">typeof</i> line === <i class="s">"number"</i> &amp;&amp; Number.<i class="f">isFinite</i>(line) ? line : <i class="f">1</i> {"}"});</Line>
+	</div>
+	<div class="n-card-foot"><span>Resolved <span class="swap"><span class="swap-a">0</span><span class="swap-b">1</span></span> of 3</span><span class="ml-auto">↵ Next conflict</span><span>Nothing is committed until you do it</span></div>
+</div>
+
+<style>
+	.mg-key {
+		animation: mg-key var(--loop) var(--ease-out) infinite;
+	}
+	@keyframes mg-key {
+		0%,
+		28%,
+		40%,
+		100% {
+			transform: none;
+		}
+		31%,
+		36% {
+			transform: scale(0.88);
+			border-color: #82aaff;
+			background: #82aaff;
+			color: #011627;
+		}
+	}
+	:global(.mg-res) {
+		animation: mg-res var(--loop) var(--ease-out) infinite;
+	}
+	@keyframes mg-res {
+		0%,
+		34% {
+			opacity: 0;
+		}
+		40%,
+		94% {
+			opacity: 1;
+		}
+		100% {
+			opacity: 0;
+		}
+	}
+	.swap {
+		display: inline-grid;
+	}
+	.swap > * {
+		grid-area: 1 / 1;
+	}
+	.swap-a {
+		opacity: 0;
+		animation: mg-swap-a var(--loop) infinite;
+	}
+	.swap-b {
+		animation: mg-swap-b var(--loop) infinite;
+	}
+	@keyframes mg-swap-a {
+		0%,
+		38% {
+			opacity: 1;
+		}
+		41%,
+		100% {
+			opacity: 0;
+		}
+	}
+	@keyframes mg-swap-b {
+		0%,
+		38% {
+			opacity: 0;
+		}
+		41%,
+		100% {
+			opacity: 1;
+		}
+	}
+</style>

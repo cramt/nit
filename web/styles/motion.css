@@ -1,0 +1,29 @@
+/* Motion: reduced motion, the theme switch's crossfade. */
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    /* biome-ignore lint/complexity/noImportantStyles: must beat every component's transition */
+    transition-duration: 0ms !important;
+  }
+}
+
+/* A theme switch (theme.ts switchTheme): every colour changes in the same frame, and the
+   page crossfades once instead of each control fading on its own. */
+[data-theme-switch] *,
+[data-theme-switch] *::before,
+[data-theme-switch] *::after {
+  /* biome-ignore lint/complexity/noImportantStyles: must beat every component's transition */
+  transition: none !important;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+  animation-timing-function: var(--ease-out);
+}
+
+/* A dropdown that chose the theme is closing as the page crossfades: named, it is left out of
+   the page's picture, and its own is not drawn, so no ghost of the list fades over Settings. */
+::view-transition-group(nit-select) {
+  display: none;
+}

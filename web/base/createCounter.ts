@@ -1,0 +1,5 @@
+/** Numbers that only go up, from 1: each call returns the next. */
+export function createCounter() {
+  let count = 0;
+  return () => ++count;
+}

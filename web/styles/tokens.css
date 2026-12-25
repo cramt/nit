@@ -1,0 +1,255 @@
+/* nit's design tokens: colour, type, size, radius, elevation, state and motion, and Tailwind's
+   names for them. One set of scales; a value that is not here is not used (tokens.test.ts).
+
+   Type      micro 11/16 · caption 12/18 · body 13/20 · reading 14/22 · title 15/22 · display 20/28.
+             Weights 400 and 500; 600 at display size and in Markdown headings. No tracking at
+             12px and under, or on mono.
+   Height    chip 20 (h-5) · small control 24 (h-6) · control and row 28 (h-7) · sub-bar and big
+             row 36 (h-9) · bar 48 (h-12). Gutter 12 in panes, 16 in sheets; rows inset 8.
+   Radius    chip 4 · control 6 · card 8 · window 12. Inner radius = outer − padding.
+   Elevation raised (buttons, cards) · pop (menus, popovers, tooltips, toasts) · modal (palette,
+             dialogs, sheets). Pop and modal sit on --overlay.
+   State     hover · selected · pressed: washes of --tone, so they show on any surface in any
+             theme. Lines, fields and insets are washes too. Focus: the page's outline, or
+             shadow-focus-field / shadow-focus-card on things you type in. Disabled: opacity 45%.
+   Icons     Phosphor, by nit's own names (ui/icons.ts). 12 in chips and captions · 14 beside text
+             (the default) · 16 alone in a button. Regular weight; a check mark is bold. Even sizes
+             only: an odd icon centred in an even box sits on half a pixel.
+   Motion    100ms for colour and press (Tailwind's default here) · 150ms for popups, which
+             scale from 0.97 · 240ms for sheets and toasts. One curve, --ease-out.
+   Crisp     Whole-pixel sizes and line heights. Nothing that holds text keeps a transform,
+             a filter or partial opacity at rest. */
+
+/* Pierre Dark, nit's own tuned values (cool OKLCH neutrals).
+   Other themes set the surface, text and colour tokens from their editor colours
+   (themeService.ts deriveChromeVars); data-scheme switches the rest. */
+:root {
+  color-scheme: dark;
+  --page: oklch(0.209 0.004 264.477);
+  --canvas: oklch(0.231 0.004 264.487);
+  --surface: oklch(0.26 0.006 271.191);
+  /* What floats (menus, the palette, sheets): a step above a card, since a shadow on near-black carries little. */
+  --overlay: oklch(0.285 0.006 271.2);
+  --ink: oklch(0.964 0.002 247.839);
+  --ink-2: oklch(0.77 0.008 260.731);
+  --ink-3: oklch(0.63 0.01 264.484);
+  --accent: oklch(0.68 0.173 253.301);
+  --accent-ink: oklch(0.788 0.113 248.33);
+  /* A filled accent (the primary button, a switch that is on) and the text that reads on it. */
+  --accent-solid: oklch(0.56 0.19 257);
+  --on-accent: oklch(1 0 0);
+  --green: oklch(0.705 0.154 153.814);
+  --orange: oklch(0.746 0.156 55.642);
+  --red: oklch(0.666 0.18 21.433);
+  /* Symbol kinds in the outline (Outline.tsx): legible on the panel, whatever the theme (the theme
+     service picks them per theme from its symbol-icon, git and terminal colours). */
+  --symbol-function: oklch(0.78 0.12 300);
+  --symbol-type: var(--accent-ink);
+  --symbol-class: var(--orange);
+  --symbol-variable: var(--green);
+  --tooltip-bg: oklch(0.182 0.004 264.459);
+  --tooltip-fg: oklch(0.964 0.002 247.839);
+
+  /* What the washes are made of, and how strong each is in a dark theme. */
+  --tone: oklch(1 0 0);
+  --a-hover: 7%;
+  --a-selected: 11%;
+  --a-pressed: 15%;
+  --a-line: 10%;
+  --a-line-strong: 17%;
+  --a-line-soft: 6%;
+  --a-field: 5%;
+  --a-inset: 4%;
+  /* How much of a colour its text-on-tint keeps; the rest is the text colour. */
+  --a-label: 70%;
+  --shadow-raised: 0 0 0 1px var(--line), 0 1px 2px oklch(0 0 0 / 0.3);
+  --shadow-pop: 0 0 0 1px var(--line-strong), 0 4px 14px oklch(0 0 0 / 0.36);
+  --shadow-modal: 0 0 0 1px var(--line-strong), 0 18px 50px oklch(0 0 0 / 0.55);
+  --shadow-inset-field: inset 0 1px 2px oklch(0 0 0 / 0.4);
+  /* A key: its edge, a heavier bottom edge, and a short drop, so it reads as a key you press. */
+  --shadow-key: inset 0 0 0 1px var(--line), inset 0 -1px 0 var(--line-strong), 0 1px 0 oklch(0 0 0 / 0.3);
+
+  /* The same in every theme: each is worked out from the tokens above, on this element, so a
+     theme that sets --ink or an accent on the root gets its own. */
+  --hover: color-mix(in oklch, var(--tone) var(--a-hover), transparent);
+  --selected: color-mix(in oklch, var(--tone) var(--a-selected), transparent);
+  --pressed: color-mix(in oklch, var(--tone) var(--a-pressed), transparent);
+  --line: color-mix(in oklch, var(--tone) var(--a-line), transparent);
+  --line-strong: color-mix(in oklch, var(--tone) var(--a-line-strong), transparent);
+  --line-soft: color-mix(in oklch, var(--tone) var(--a-line-soft), transparent);
+  --field: color-mix(in oklch, var(--tone) var(--a-field), transparent);
+  --inset: color-mix(in oklch, var(--tone) var(--a-inset), transparent);
+  --accent-tint: color-mix(in oklch, var(--accent) 16%, transparent);
+  --accent-solid-hover: color-mix(in oklch, var(--accent-solid) 88%, var(--tone));
+  /* The quieter text on a filled accent (a key hint in the primary button). */
+  --on-accent-2: color-mix(in oklch, var(--on-accent) 72%, var(--accent-solid));
+  --green-tint: color-mix(in oklch, var(--green) 15%, transparent);
+  --orange-tint: color-mix(in oklch, var(--orange) 15%, transparent);
+  --red-tint: color-mix(in oklch, var(--red) 15%, transparent);
+  /* Text on a tint: the colour pulled toward the text colour until it reads there. */
+  --green-ink: color-mix(in oklch, var(--green) var(--a-label), var(--ink));
+  --orange-ink: color-mix(in oklch, var(--orange) var(--a-label), var(--ink));
+  --red-ink: color-mix(in oklch, var(--red) var(--a-label), var(--ink));
+}
+
+/* Pierre Light, and the wash strengths of every light theme. */
+:root[data-scheme="light"] {
+  color-scheme: light;
+  --page: oklch(0.985 0.001 286.376);
+  --canvas: oklch(0.975 0.002 247.84);
+  --surface: oklch(1 0 0);
+  --overlay: oklch(1 0 0);
+  --ink: oklch(0.247 0.006 258.361);
+  --ink-2: oklch(0.45 0.01 264.477);
+  --ink-3: oklch(0.55 0.009 264.505);
+  --accent: oklch(0.626 0.205 254.947);
+  --accent-ink: oklch(0.5 0.19 255.617);
+  --accent-solid: oklch(0.55 0.2 256);
+  --on-accent: oklch(1 0 0);
+  --green: oklch(0.603 0.155 150.883);
+  --orange: oklch(0.66 0.17 52);
+  --red: oklch(0.621 0.192 23.042);
+  --symbol-function: oklch(0.52 0.17 300);
+  --symbol-type: var(--accent-ink);
+  --symbol-class: oklch(0.55 0.15 52);
+  --symbol-variable: oklch(0.5 0.14 151);
+  --tooltip-bg: oklch(0.272 0.008 264.435);
+  --tooltip-fg: oklch(0.976 0.002 247.839);
+
+  --tone: oklch(0.2 0.02 264);
+  --a-hover: 5%;
+  --a-selected: 8.5%;
+  --a-pressed: 12%;
+  --a-line: 9.5%;
+  --a-line-strong: 16%;
+  --a-line-soft: 5%;
+  --a-field: 4%;
+  --a-inset: 3%;
+  --a-label: 50%;
+  --shadow-raised: 0 0 0 1px var(--line), 0 1px 2px oklch(0.2 0.02 264 / 0.06);
+  --shadow-pop: 0 0 0 1px var(--line), 0 2px 4px oklch(0.2 0.02 264 / 0.05), 0 8px 20px oklch(0.2 0.02 264 / 0.1);
+  --shadow-modal: 0 0 0 1px var(--line), 0 8px 16px oklch(0.2 0.02 264 / 0.06), 0 24px 60px oklch(0.2 0.02 264 / 0.18);
+  --shadow-inset-field: inset 0 1px 2px oklch(0 0 0 / 0.06);
+  --shadow-key:
+    inset 0 0 0 1px var(--line-strong), inset 0 -1px 0 var(--line-strong), 0 1px 0 oklch(0.2 0.02 264 / 0.06);
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+
+  --text-micro: 11px;
+  --text-micro--line-height: 16px;
+  --text-micro--letter-spacing: 0;
+  --text-caption: 12px;
+  --text-caption--line-height: 18px;
+  --text-caption--letter-spacing: 0;
+  --text-body: 13px;
+  --text-body--line-height: 20px;
+  --text-reading: 14px;
+  --text-reading--line-height: 22px;
+  --text-title: 15px;
+  --text-title--line-height: 22px;
+  --text-display: 20px;
+  --text-display--line-height: 28px;
+  --text-display--letter-spacing: -0.02em;
+
+  --color-page: var(--page);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-overlay: var(--overlay);
+  --color-inset: var(--inset);
+  --color-field: var(--field);
+  --color-hover: var(--hover);
+  --color-selected: var(--selected);
+  --color-pressed: var(--pressed);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-line-soft: var(--line-soft);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-tint: var(--accent-tint);
+  --color-accent-solid: var(--accent-solid);
+  --color-accent-solid-hover: var(--accent-solid-hover);
+  --color-on-accent: var(--on-accent);
+  --color-on-accent-2: var(--on-accent-2);
+  --color-green: var(--green);
+  --color-green-ink: var(--green-ink);
+  --color-green-tint: var(--green-tint);
+  --color-orange: var(--orange);
+  --color-orange-ink: var(--orange-ink);
+  --color-orange-tint: var(--orange-tint);
+  --color-red: var(--red);
+  --color-red-ink: var(--red-ink);
+  --color-red-tint: var(--red-tint);
+  --color-tooltip: var(--tooltip-bg);
+  --color-tooltip-fg: var(--tooltip-fg);
+
+  --radius-chip: 4px;
+  --radius-control: 6px;
+  --radius-card: 8px;
+  --radius-window: 12px;
+
+  --shadow-raised: var(--shadow-raised);
+  --shadow-pop: var(--shadow-pop);
+  --shadow-modal: var(--shadow-modal);
+  --shadow-inset-field: var(--shadow-inset-field);
+  --shadow-key: var(--shadow-key);
+  /* A 1px line that takes no room. An outline all round is Tailwind's own `ring ring-line` or
+     `inset-ring inset-ring-line`, which sit with any of these. */
+  --shadow-hairline-t: 0 -1px 0 var(--line);
+  --shadow-hairline-b: 0 1px 0 var(--line);
+  --shadow-hairline-l: -1px 0 0 var(--line);
+  --shadow-hairline-r: 1px 0 0 var(--line);
+  --shadow-hairline-y: 0 1px 0 var(--line), 0 -1px 0 var(--line);
+  --shadow-hairline-x: 1px 0 0 var(--line), -1px 0 0 var(--line);
+  --inset-shadow-hairline-l: inset 1px 0 0 var(--line);
+  /* The bar down the left of the line or block you are on. */
+  --inset-shadow-marker: inset 2px 0 0 var(--accent);
+  /* Focus on what you type in: a field (the ring inside its edge) and a card (outside it). */
+  --shadow-focus-field: inset 0 0 0 1px var(--accent), 0 0 0 3px var(--accent-tint);
+  --shadow-focus-card: 0 0 0 1px var(--accent), 0 0 0 3px var(--accent-tint), 0 1px 2px oklch(0 0 0 / 0.2);
+  /* A card that is the AI's: raised, with the accent in its edge. */
+  --shadow-raised-accent: 0 0 0 1px color-mix(in oklch, var(--accent) 45%, transparent), 0 1px 2px oklch(0 0 0 / 0.12);
+  /* On a filled accent: a lit top edge and a short drop. */
+  --shadow-solid: inset 0 1px 0 oklch(1 0 0 / 0.14), 0 1px 2px oklch(0 0 0 / 0.2);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --default-transition-duration: 100ms;
+  --default-transition-timing-function: var(--ease-out);
+}
+
+/* A floating surface as it arrives and leaves (Base UI sets the data attributes): one recipe for
+   every menu, popover, select and tooltip. */
+@utility pop {
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity 150ms var(--ease-out),
+    scale 150ms var(--ease-out);
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+    scale: 0.97;
+  }
+  &[data-ending-style] {
+    transition-duration: 100ms;
+  }
+  &[data-instant] {
+    transition: none;
+  }
+}
+
+/* A state wash laid over a surface that has its own colour (a raised button, a pinned row that
+   code scrolls under): the surface stays opaque and the wash sits on it. */
+@utility wash-hover {
+  background-image: linear-gradient(var(--hover), var(--hover));
+}
+@utility wash-selected {
+  background-image: linear-gradient(var(--selected), var(--selected));
+}
+@utility wash-pressed {
+  background-image: linear-gradient(var(--pressed), var(--pressed));
+}

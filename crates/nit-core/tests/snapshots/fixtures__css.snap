@@ -1,0 +1,12 @@
+---
+source: nit-core/tests/fixtures.rs
+expression: out
+---
+definitions
+  1:0-4:1 rule :root @1:0
+  2:2-2:24 variable --ink @2:2
+  3:2-3:59 variable --line @3:2
+  6:0-9:1 rule .card, .card > header @6:0
+  12:2-14:3 rule #sidebar a:hover @12:2
+  17:0-21:1 keyframes spin @17:11
+identifiers: 4

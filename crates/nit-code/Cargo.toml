@@ -1,0 +1,39 @@
+[package]
+name = "nit-code"
+description = "Reading a review's code: the navigator, token diffs, outlines and package lookups"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+nit-app.workspace = true
+nit-core.workspace = true
+nit-lsp.workspace = true
+nit-repo.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "fs"] }
+serde.workspace = true
+serde_json.workspace = true
+regex.workspace = true
+reqwest.workspace = true
+gix.workspace = true
+imara-diff.workspace = true
+anyhow.workspace = true
+futures-util.workspace = true
+moka.workspace = true
+async-trait.workspace = true
+oxc_resolver = "11"
+redb.workspace = true
+# Reading and writing PNGs for the pixel diff (`pixeldiff.rs`).
+png = "0.18.1"
+# And JPEGs, the other format it compares.
+zune-jpeg = "0.5.15"
+
+[dev-dependencies]
+# Tests never read your config.toml or your keychain.
+nit-app = { workspace = true, features = ["testing"] }
+tempfile.workspace = true
+
+[lints]
+workspace = true

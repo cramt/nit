@@ -1,0 +1,59 @@
+---
+// A file that changed after it was marked viewed: only the new change shows.
+import Line from "./Line.astro";
+---
+
+<div class="n-ui n-win">
+	<div class="n-bar">
+		<span class="n-mono text-[12px]">crates/nit-ai/src/<span class="text-[var(--n-fg)]">jobs.rs</span></span>
+		<span class="n-chip n-mono"><span class="n-add-n">+2</span>&nbsp;<span class="n-del-n">−2</span></span>
+		<span class="ml-auto flex items-center gap-1.5 n-dim"><span class="n-check rr-box"></span>Viewed</span>
+	</div>
+	<div class="rr-banner flex items-center gap-2.5 border-b border-[var(--n-line)] bg-[rgb(255_199_153/7%)] px-3.5 py-2 text-[12.5px]">
+		<span class="size-1.5 rounded-full bg-[#82aaff]"></span>
+		<span>Changed since you viewed it, 2 hours ago</span>
+		<span class="ml-auto n-accent">Show the whole file</span>
+	</div>
+	<div class="n-code-block">
+		<Line n="357" k="del" class="rr-new"><i class="c">/// The most reviewers of one review whose sessions run at once: two parts' angles.</i></Line>
+		<Line n="358" k="del" class="rr-new"><i class="k">const</i> PARTS_AT_ONCE: <i class="k">usize</i> = <i class="wd">6</i>;</Line>
+		<Line n="357" k="add" class="rr-new"><i class="c">/// The most reviewers of one review whose sessions run at once: two parts' angles<i class="wa"> and rules</i>.</i></Line>
+		<Line n="358" k="add" class="rr-new"><i class="k">const</i> PARTS_AT_ONCE: <i class="k">usize</i> = <i class="wa">8</i>;</Line>
+		<div class="n-fold">Everything else is as you left it</div>
+	</div>
+</div>
+
+<style>
+	.rr-box {
+		animation: rr-box var(--loop) infinite;
+	}
+	@keyframes rr-box {
+		0%,
+		30% {
+			border-color: #82aaff;
+			background: #82aaff;
+		}
+		34%,
+		100% {
+			border-color: var(--n-line-strong);
+			background: transparent;
+		}
+	}
+	.rr-banner,
+	:global(.rr-new) {
+		animation: rr-new var(--loop) var(--ease-out) infinite;
+	}
+	@keyframes rr-new {
+		0%,
+		32% {
+			opacity: 0;
+		}
+		38%,
+		94% {
+			opacity: 1;
+		}
+		100% {
+			opacity: 0;
+		}
+	}
+</style>

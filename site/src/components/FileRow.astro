@@ -1,0 +1,51 @@
+---
+// The line between two parts of the page, drawn like a file in a nit review. Its Viewed box
+// ticks once you have scrolled to the end of the part it heads (the script on the nit page).
+interface Props {
+	name: string;
+	add: number;
+	del?: number;
+}
+const { name, add, del = 0 } = Astro.props;
+---
+
+<div class="file-row border-y border-line bg-[#031321]" data-file-row>
+	<div class="mx-auto flex h-10 max-w-6xl items-center gap-3 px-5 font-mono text-[12.5px] md:px-10">
+		<svg viewBox="0 0 16 16" class="size-3.5 text-dim" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
+			<path d="M4 1.75h5.5L12.5 4.75v9.5h-8.5z M9.5 1.75v3h3"></path>
+		</svg>
+		<span class="text-muted">{name}</span>
+		<span class="text-[#9ccc65]">+{add}</span>
+		<span class="text-[#ef5350]">−{del}</span>
+		<span class="ml-auto flex items-center gap-2 font-sans text-sm text-dim">
+			<span class="viewed-box grid size-3.5 place-items-center rounded-[4px] border border-line-strong">
+				<svg viewBox="0 0 12 12" class="size-2.5" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2.5 6.2 5 8.5l4.5-5"></path></svg>
+			</span>
+			Viewed
+		</span>
+	</div>
+</div>
+
+<style>
+	.viewed-box svg {
+		opacity: 0;
+		transform: scale(0.6);
+		transition:
+			opacity 200ms var(--ease-out),
+			transform 200ms var(--ease-out);
+	}
+	.viewed-box {
+		transition:
+			background-color 200ms ease,
+			border-color 200ms ease;
+	}
+	[data-viewed] .viewed-box {
+		border-color: #82aaff;
+		background: #82aaff;
+		color: #011627;
+	}
+	[data-viewed] .viewed-box svg {
+		opacity: 1;
+		transform: none;
+	}
+</style>

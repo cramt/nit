@@ -1,0 +1,19 @@
+---
+source: nit-core/tests/fixtures.rs
+expression: out
+---
+definitions
+  4:0-38:1 module Sample @4:10 internal
+  6:4-9:5 interface IShape @6:21 exported
+  8:8-8:22 method Area @8:15 internal
+  11:4-11:35 enum Mode @11:16 exported
+  13:4-17:5 class Point @13:18 exported
+  16:8-16:34 field Y @16:19 exported
+  19:4-35:5 class Rect @19:17 exported
+  22:8-22:36 constant Limit @22:25 exported
+  24:8-24:59 method Rect @24:15 exported
+  26:8-26:40 method Area @26:22 exported
+  28:8-31:9 method Square @28:27 exported
+  34:8-34:53 type Callback @34:29 exported
+  37:4-37:47 class Person @37:18 exported
+identifiers: 41

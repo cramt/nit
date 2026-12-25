@@ -1,0 +1,21 @@
+:root {
+  --ink: oklch(0.2 0 0);
+  --line: color-mix(in oklch, var(--ink) 12%, transparent);
+}
+
+.card,
+.card > header {
+  color: var(--ink);
+}
+
+@media (min-width: 640px) {
+  #sidebar a:hover {
+    border-color: var(--line);
+  }
+}
+
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
+}

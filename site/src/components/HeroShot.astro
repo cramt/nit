@@ -1,0 +1,404 @@
+---
+// The hero: a review of nit's own learn-from-reviews branch (nit learning rules from past pull
+// request reviews), files in the reading order on the left, the diff on the right. It plays one
+// review on a loop: select two lines, comment, add the comment to the review, mark the file
+// viewed, submit. The badge in the corner shows each key as it is pressed. KEYS[i].at is when,
+// in percent of the loop.
+import Line from "./Line.astro";
+
+const GROUPS = [
+	{
+		n: 1,
+		name: "Learning rules from past reviews",
+		files: [
+			["history.rs", 426, 0, "A"],
+			["schema.rs", 14, 0, "M"],
+			["lib.rs", 1, 0, "M"],
+		],
+	},
+	{
+		n: 2,
+		name: "Fetching merged PR threads",
+		files: [["github.rs", 138, 0, "M"]],
+	},
+	{
+		n: 3,
+		name: "Co-review angles and rules reviewer",
+		files: [["coreview.rs", 266, 45, "M", true]],
+	},
+	{
+		n: 4,
+		name: "Jobs and server wiring",
+		files: [
+			["jobs.rs", 50, 10, "M"],
+			["agent.rs", 71, 6, "M"],
+		],
+	},
+] as const;
+
+const KEYS = [
+	{ at: 6, keys: ["⇧", "↓"] },
+	{ at: 17, keys: ["c"] },
+	{ at: 41, keys: ["⌘", "↵"] },
+	{ at: 55, keys: ["v"] },
+	{ at: 70, keys: ["⌘", "⇧", "↵"] },
+];
+---
+
+<div class="n-ui n-win hero relative">
+	<div class="n-bar">
+		<span class="grid size-5 place-items-center rounded-[5px] bg-[#82aaff] text-[11px] font-semibold text-[#011627]">n</span>
+		<span class="font-medium">learn-from-reviews</span>
+		<span class="n-dim">into</span>
+		<span class="n-mono text-[12px]">origin/main</span>
+		<span class="n-dim max-md:hidden">· 4 commits</span>
+		<span class="ml-auto flex items-center gap-2 n-dim max-sm:hidden">
+			<span class="n-mono text-[12px]">coreview.rs</span>
+			<span class="n-chip n-mono"><span class="n-add-n">+266</span>&nbsp;<span class="n-del-n">−45</span></span>
+		</span>
+		<span class="flex items-center gap-1.5 n-dim"><span class="n-check hero-viewed"><svg viewBox="0 0 12 12" class="size-2.5"><path d="M2.5 6.2 5 8.6 9.5 3.6" fill="none" stroke="#011627" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg></span>Viewed</span>
+	</div>
+	<div class="grid md:grid-cols-[15rem_1fr]">
+		<aside class="border-r border-[var(--n-line)] py-2 max-md:hidden">
+			<div class="flex items-center gap-2 px-3.5 pb-2 text-[12px] n-dim">
+				<span class="n-check rounded-full"></span><span class="hero-swap hero-swap-viewed"><span>0</span><span>1</span></span> of 19
+				<span class="n-mono n-add-n">+1,044</span><span class="n-mono n-del-n">−74</span>
+			</div>
+			{
+				GROUPS.map((g) => (
+					<div class="pb-1.5">
+						<p class="flex gap-2 px-3.5 pt-1.5 pb-1 text-[12.5px] font-medium">
+							<span class="n-faint">{g.n}</span>
+							{g.name}
+						</p>
+						{g.files.map(([name, add, del, status, on]) => (
+							<div class="n-row mx-1.5 !px-2 text-[12.5px]" data-on={on || undefined} style={on ? "box-shadow: inset 0 0 0 1px #82aaff99" : undefined}>
+								<span class:list={["min-w-0 flex-1 truncate", on && "hero-done"]}>{name}</span>
+								<span class="n-mono text-[11.5px] n-add-n">+{add}</span>
+								{del > 0 && <span class="n-mono text-[11.5px] n-del-n">−{del}</span>}
+								<span class="n-mono text-[11px] n-faint">{status}</span>
+							</div>
+						))}
+					</div>
+				))
+			}
+		</aside>
+		<div class="n-code-block min-w-0">
+			<Line n="29" k="add"><i class="c">/// held to `MAX_NITS` over the whole review too.</i></Line>
+			<Line n="30" k="add">#[<i class="f">cfg</i>(test)]</Line>
+			<Line n="31"><i class="k">const</i> MAX_FINDINGS: <i class="k">usize</i> = <i class="f">5</i>;</Line>
+			<Line n="32"><i class="k">const</i> MAX_NITS: <i class="k">usize</i> = <i class="f">2</i>;</Line>
+			<Line n="33" k="add" class="hero-sel"><i class="c">/// The most findings a review of one part keeps over its reviewers' angles, most severe first.</i></Line>
+			<Line n="34" k="add" class="hero-sel"><i class="k">const</i> MAX_KEPT: <i class="k">usize</i> = <i class="f">10</i>;</Line>
+			<div class="hero-draft-wrap">
+			<div class="min-h-0 overflow-hidden">
+			<div class="n-card hero-draft">
+				<div class="n-card-head">
+					<span class="size-1.5 rounded-full bg-[#82aaff]"></span>
+					<span class="hero-swap hero-swap-draft font-medium"><span>Draft</span><span>Pending</span></span>
+					<span class="n-label" data-label="suggestion">suggestion</span>
+					<span class="n-dim">Line 34 · just now</span>
+				</div>
+				<p class="px-3 pb-3 leading-relaxed">The sort keeps confirmed findings ahead of plausible ones of the same severity too. Say both: <code class="n-mono n-accent">most severe, then confirmed, first</code>.</p>
+			</div>
+			</div>
+			</div>
+			<Line n="35"><i class="c">/// The largest patch (in characters) a prompt carries whole; a larger one is read file by file</i></Line>
+			<Line n="36"><i class="c">/// with `file_diff`.</i></Line>
+			<Line n="37"><i class="k">const</i> REVIEW_INLINE: <i class="k">usize</i> = <i class="f">120_000</i>;</Line>
+			<div class="n-fold">5 unmodified lines</div>
+			<Line n="43"><i class="k">const</i> PART_INLINE: <i class="k">usize</i> = <i class="f">80_000</i>;</Line>
+			<Line n="44"><i class="k">const</i> PART_FILES: <i class="k">usize</i> = <i class="f">25</i>;</Line>
+			<Line n="45"><i class="c">/// The most findings a review in parts keeps, over all its parts.</i></Line>
+			<Line n="42" k="del"><i class="k">const</i> MAX_FINDINGS_IN_PARTS: <i class="k">usize</i> = <i class="wd">12</i>;</Line>
+			<Line n="46" k="add"><i class="k">const</i> MAX_FINDINGS_IN_PARTS: <i class="k">usize</i> = <i class="wa">20</i>;</Line>
+		</div>
+	</div>
+	<div class="n-bar !border-t !border-b-0 border-[var(--n-line)] text-[12.5px]">
+		<span class="font-medium">Your review</span>
+		<span class="n-dim max-sm:hidden"><span class="hero-swap hero-swap-count"><span>No comments yet</span><span>1 comment waiting</span></span></span>
+		<span class="ml-auto flex items-center gap-2">
+			<span class="n-btn">Approve</span>
+			<span class="n-btn n-btn-primary hero-submit">Submit <span class="opacity-60 max-sm:hidden">⌘⇧↵</span></span>
+		</span>
+	</div>
+
+	<div class="hero-toast absolute top-[52px] right-3 flex items-center gap-2 rounded-[9px] border border-[var(--n-line-strong)] bg-[var(--n-raised)] px-3 py-2 text-[12.5px] shadow-[0_12px_32px_-8px_rgb(0_0_0/60%)]">
+		<span class="size-1.5 rounded-full bg-[#9ccc65]"></span>
+		Review posted to <span class="n-mono">learn-from-reviews</span>
+	</div>
+	<div class="pointer-events-none absolute bottom-[52px] left-1/2" aria-hidden="true">
+		{
+			KEYS.map((k) => (
+				<span class="hero-hud absolute left-1/2 flex gap-1" style={`animation-delay:calc(var(--loop) * ${k.at / 100})`}>
+					{k.keys.map((key) => (
+						<span class="hero-cap">{key}</span>
+					))}
+				</span>
+			))
+		}
+	</div>
+</div>
+
+<style>
+	.hero {
+		--loop: 14s;
+	}
+
+	/* ⇧↓: lines 33-34 get selected. */
+	:global(.hero-sel) {
+		animation: hero-sel var(--loop) var(--ease-out) infinite;
+	}
+	@keyframes hero-sel {
+		0%,
+		7%,
+		34%,
+		100% {
+			box-shadow: inset 2px 0 #9ccc65;
+		}
+		9%,
+		30% {
+			background: rgb(130 170 255 / 12%);
+			box-shadow: inset 2px 0 #82aaff;
+		}
+	}
+
+	/* c: the draft opens under them, pushing the lines below down. */
+	.hero-draft-wrap {
+		display: grid;
+		grid-template-rows: 1fr;
+		animation: hero-draft-open var(--loop) var(--ease-out) infinite;
+	}
+	@keyframes hero-draft-open {
+		0%,
+		17% {
+			grid-template-rows: 0fr;
+		}
+		21%,
+		94% {
+			grid-template-rows: 1fr;
+		}
+		99%,
+		100% {
+			grid-template-rows: 0fr;
+		}
+	}
+	.hero-draft {
+		transform-origin: top left;
+		animation: hero-draft var(--loop) var(--ease-out) infinite;
+	}
+	@keyframes hero-draft {
+		0%,
+		18% {
+			opacity: 0;
+			transform: translateY(-6px) scale(0.97);
+		}
+		22%,
+		93% {
+			opacity: 1;
+			transform: none;
+		}
+		97%,
+		100% {
+			opacity: 0;
+		}
+	}
+
+	/* Two words in one place: the first, then the second from a set point in the loop. The second
+	   is what shows when the loop rests (reduced motion). */
+	.hero-swap {
+		display: inline-grid;
+	}
+	.hero-swap > * {
+		grid-area: 1 / 1;
+	}
+	.hero-swap > :first-child {
+		opacity: 0;
+	}
+	/* ⌘↵ adds the comment to the review. */
+	.hero-swap-draft > :first-child,
+	.hero-swap-count > :first-child {
+		animation: hero-a42 var(--loop) infinite;
+	}
+	.hero-swap-draft > :last-child,
+	.hero-swap-count > :last-child {
+		animation: hero-b42 var(--loop) infinite;
+	}
+	/* v marks the file viewed. */
+	.hero-swap-viewed > :first-child {
+		animation: hero-a56 var(--loop) infinite;
+	}
+	.hero-swap-viewed > :last-child {
+		animation: hero-b56 var(--loop) infinite;
+	}
+	@keyframes hero-a42 {
+		0%,
+		42% {
+			opacity: 1;
+		}
+		44%,
+		100% {
+			opacity: 0;
+		}
+	}
+	@keyframes hero-b42 {
+		0%,
+		42% {
+			opacity: 0;
+			transform: translateY(3px);
+		}
+		44%,
+		100% {
+			opacity: 1;
+			transform: none;
+		}
+	}
+	@keyframes hero-a56 {
+		0%,
+		56% {
+			opacity: 1;
+		}
+		58%,
+		100% {
+			opacity: 0;
+		}
+	}
+	@keyframes hero-b56 {
+		0%,
+		56% {
+			opacity: 0;
+			transform: translateY(3px);
+		}
+		58%,
+		100% {
+			opacity: 1;
+			transform: none;
+		}
+	}
+
+	.hero-viewed {
+		animation: hero-viewed var(--loop) var(--ease-out) infinite;
+		border-color: #82aaff;
+		background: #82aaff;
+	}
+	.hero-viewed svg {
+		animation: hero-viewed-tick var(--loop) var(--ease-out) infinite;
+	}
+	@keyframes hero-viewed {
+		0%,
+		55% {
+			border-color: var(--n-line-strong);
+			background: transparent;
+			transform: none;
+		}
+		57% {
+			transform: scale(0.85);
+		}
+		60%,
+		100% {
+			border-color: #82aaff;
+			background: #82aaff;
+			transform: none;
+		}
+	}
+	@keyframes hero-viewed-tick {
+		0%,
+		56% {
+			opacity: 0;
+		}
+		59%,
+		100% {
+			opacity: 1;
+		}
+	}
+	.hero-done {
+		animation: hero-done var(--loop) infinite;
+		color: var(--n-dim);
+	}
+	@keyframes hero-done {
+		0%,
+		56% {
+			color: var(--n-fg);
+		}
+		58%,
+		100% {
+			color: var(--n-dim);
+		}
+	}
+
+	/* ⌘⇧↵: submit, and the review posts. */
+	.hero-submit {
+		animation: hero-submit var(--loop) var(--ease-out) infinite;
+	}
+	@keyframes hero-submit {
+		0%,
+		70%,
+		75%,
+		100% {
+			transform: none;
+		}
+		72% {
+			transform: scale(0.94);
+		}
+	}
+	.hero-toast {
+		opacity: 0;
+		animation: hero-toast var(--loop) var(--ease-out) infinite;
+	}
+	@keyframes hero-toast {
+		0%,
+		73% {
+			opacity: 0;
+			transform: translateY(-6px) scale(0.97);
+		}
+		76%,
+		93% {
+			opacity: 1;
+			transform: none;
+		}
+		97%,
+		100% {
+			opacity: 0;
+			transform: none;
+		}
+	}
+
+	/* The key badge: each set of keys shows for a moment, starting at its animation-delay. */
+	.hero-hud {
+		bottom: 0;
+		opacity: 0;
+		animation: hero-hud var(--loop) var(--ease-out) infinite;
+	}
+	@keyframes hero-hud {
+		0% {
+			opacity: 0;
+			transform: translate(-50%, 6px) scale(0.96);
+		}
+		1.5%,
+		8% {
+			opacity: 1;
+			transform: translate(-50%, 0);
+		}
+		10%,
+		100% {
+			opacity: 0;
+			transform: translate(-50%, 0);
+		}
+	}
+	.hero-cap {
+		display: inline-grid;
+		place-items: center;
+		min-width: 38px;
+		height: 38px;
+		padding: 0 10px;
+		border: 1px solid var(--n-line-strong);
+		border-radius: 7px;
+		background: rgb(13 42 63 / 92%);
+		box-shadow:
+			0 2px 0 #000a12,
+			0 12px 28px -8px rgb(0 0 0 / 70%);
+		backdrop-filter: blur(8px);
+		color: var(--n-fg);
+		font-size: 16px;
+	}
+</style>

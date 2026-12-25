@@ -1,0 +1,20 @@
+---
+source: nit-core/tests/fixtures.rs
+expression: out
+---
+definitions
+  3:0-3:17 module Sample @3:10 internal
+  7:0-7:17 constant LIMIT @7:6 exported
+  9:0-12:1 interface Shape @9:10 exported
+  11:4-11:34 function area @11:20 exported
+  14:0-20:1 interface Describes @14:6 exported
+  16:4-19:5 function describe @16:20 exported
+  22:0-25:1 enum Mode @22:5 exported
+  27:0-45:1 class Rect @27:15 exported
+  31:4-31:20 constant SIDES @31:10 exported
+  32:4-32:25 field w @32:19 internal
+  34:4-34:52 function __construct @34:20 exported
+  36:4-39:5 function area @36:20 exported
+  41:4-44:5 function square @41:27 exported
+  47:0-50:1 function helper @47:9 exported
+identifiers: 34

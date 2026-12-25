@@ -1,0 +1,13 @@
+---
+source: nit-core/tests/fixtures.rs
+expression: out
+---
+definitions
+  4:0-4:10 constant LIMIT @4:0 exported
+  8:0-17:23 class Point @8:6 exported
+  12:4-13:45 function norm @12:8 exported
+  16:4-17:23 function origin @16:8 exported
+  20:0-24:18 function fetch @20:10 exported
+  21:4-22:34 function inner @21:8 exported
+  27:0-27:21 constant lam @27:0 exported
+identifiers: 34

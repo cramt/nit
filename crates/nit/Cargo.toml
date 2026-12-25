@@ -1,0 +1,76 @@
+[package]
+name = "nit"
+description = "Keyboard-first local code review: the CLI, the server and the embedded page"
+version = "1.19.1"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "nit"
+path = "src/main.rs"
+
+[dependencies]
+nit-core.workspace = true
+nit-app.workspace = true
+nit-repo.workspace = true
+nit-code.workspace = true
+nit-ai.workspace = true
+nit-agents.workspace = true
+nit-lsp.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "fs", "signal", "net", "io-std"] }
+serde.workspace = true
+serde_json.workspace = true
+regex.workspace = true
+axum.workspace = true
+reqwest.workspace = true
+rust-embed.workspace = true
+sha1.workspace = true
+sha2.workspace = true
+xxhash-rust.workspace = true
+memchr.workspace = true
+# The working tree's file events (`watch.rs`): the versions fff-search and ast-grep already
+# build into nit, so nothing new is compiled in. Before rc.6 starting a watch could hang on
+# macOS; from rc.9 on fff-search doesn't build.
+notify = "=9.0.0-rc.8"
+ignore = "0.4"
+gix.workspace = true
+anyhow.workspace = true
+futures-util.workspace = true
+mime_guess.workspace = true
+clap.workspace = true
+clap_complete.workspace = true
+async-trait.workspace = true
+# Hands a request to the review it names (`daemon.rs`).
+tower = { version = "0.5", default-features = false, features = ["util"] }
+
+# The menu bar icon and its panel, and nit's notifications (`menubar.rs`): AppKit, WebKit and
+# UserNotifications through Objective-C, on a Mac only, so nothing here is built into the Linux
+# nit. Each crate with only the classes used.
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+block2 = "0.6"
+objc2-foundation = { version = "0.3", default-features = false, features = [
+  "std", "block2", "objc2-core-foundation", "NSData", "NSDictionary", "NSError", "NSFileHandle",
+  "NSGeometry", "NSNotification", "NSRunLoop", "NSString", "NSURL", "NSURLRequest", "NSUserDefaults",
+  "NSValue",
+] }
+objc2-app-kit = { version = "0.3", default-features = false, features = [
+  "std", "objc2-core-foundation", "NSAccessibility", "NSApplication", "NSButton", "NSControl",
+  "NSGraphics", "NSImage", "NSPanel", "NSResponder", "NSRunningApplication", "NSScreen",
+  "NSStatusBar", "NSStatusBarButton", "NSStatusItem", "NSView", "NSWindow", "NSWorkspace",
+] }
+objc2-web-kit = { version = "0.3", default-features = false, features = [
+  "std", "block2", "objc2-app-kit", "objc2-core-foundation", "WKNavigation", "WKNavigationAction",
+  "WKNavigationDelegate", "WKScriptMessage", "WKScriptMessageHandler", "WKUserContentController",
+  "WKWebView", "WKWebViewConfiguration", "WKWebsiteDataStore",
+] }
+
+[dev-dependencies]
+# Tests never read your config.toml or your keychain.
+nit-app = { workspace = true, features = ["testing"] }
+tempfile.workspace = true
+
+[lints]
+workspace = true

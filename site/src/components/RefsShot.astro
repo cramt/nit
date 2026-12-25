@@ -1,0 +1,79 @@
+---
+// Find references, open in place under the line it was asked from.
+import Line from "./Line.astro";
+
+const REFS = [
+	["jobs.rs", 313, "pub enum Finish {", true],
+	["jobs.rs", 393, "pub finish: Finish,", false],
+	["jobs.rs", 1118, "Finish::Review(done) => (", false],
+	["jobs.rs", 1205, "finish: Finish,", false],
+] as const;
+---
+
+<div class="n-ui n-win">
+	<div class="n-code-block">
+		<Line n="337" k="add" i={4}>at: <i class="f">None</i>,</Line>
+		<Line n="338" k="add" i={4}>question: <i class="f">None</i>,</Line>
+		<Line n="339" k="add" i={4}>resume: <i class="f">None</i>,</Line>
+		<Line n="340" k="add" i={4}>finish: <i class="hit">Finish</i>::<i class="f">Learn</i> {"{"}</Line>
+		<div class="n-card">
+			<div class="n-card-head border-b border-[var(--n-line)]">
+				<svg viewBox="0 0 16 16" class="size-3.5 n-dim" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="4.5"></circle><path d="m10.5 10.5 3 3"></path></svg>
+				<span class="font-medium">References</span>
+				<span class="n-chip n-mono !text-[var(--n-fg)]">Finish</span>
+				<span class="n-dim">20</span>
+				<span class="ml-auto n-key">Esc</span>
+			</div>
+			<p class="px-3 pt-2.5 pb-1 n-dim">Not touched by this diff <span class="n-faint">18</span></p>
+			<div class="relative px-1.5 pb-1.5">
+				<div class="refs-hl" aria-hidden="true"></div>
+				{
+					REFS.map(([file, line, code, def]) => (
+						<div class="n-row relative !block h-[48px] !py-1.5">
+							<div class="flex items-center gap-2">
+								<span>{file}</span>
+								<span class="n-mono n-faint">:{line}</span>
+								{def && <span class="n-chip !h-[18px]">definition</span>}
+								<span class="ml-auto text-[11.5px] n-accent">in review</span>
+							</div>
+							<div class="n-mono mt-0.5 truncate text-[12px] n-dim">{code}</div>
+						</div>
+					))
+				}
+			</div>
+			<div class="n-card-foot"><span>↑ ↓ Move</span><span>↵ Open</span><span>⌘[ Back</span></div>
+		</div>
+		<Line n="341" k="add" i={6}>path,</Line>
+		<Line n="342" k="add" i={6}>links: merged.<i class="f">into_iter</i>().<i class="f">map</i>(|m| (m.number, m.url)).<i class="f">collect</i>(),</Line>
+	</div>
+</div>
+
+<style>
+	.refs-hl {
+		position: absolute;
+		inset-inline: 6px;
+		top: 0;
+		height: 48px;
+		border-radius: 6px;
+		background: var(--n-raised);
+		transform: translateY(96px);
+		animation: refs-hl var(--loop) var(--ease-out) infinite;
+	}
+	@keyframes refs-hl {
+		0%,
+		18% {
+			transform: translateY(0);
+		}
+		24%,
+		42% {
+			transform: translateY(48px);
+		}
+		48%,
+		94% {
+			transform: translateY(96px);
+		}
+		100% {
+			transform: translateY(0);
+		}
+	}
+</style>

@@ -1,0 +1,12 @@
+/* Settings' own rules. */
+
+/* The code sample in Settings → Appearance follows the chosen code size. */
+.settings-code pre {
+  margin: 0;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: var(--code-size, 12.5px);
+  line-height: 1.6;
+  white-space: pre;
+  overflow-x: auto;
+}

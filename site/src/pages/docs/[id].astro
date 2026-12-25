@@ -1,0 +1,46 @@
+---
+import { render } from "astro:content";
+import Docs from "@/layouts/Docs.astro";
+import { docHref, getPages, plain } from "@/lib/pages";
+
+export async function getStaticPaths() {
+	const { pages } = await getPages();
+	return pages.map((page, i) => ({ params: { id: page.id }, props: { page, previous: pages[i - 1], next: pages[i + 1] } }));
+}
+
+const { page, previous, next } = Astro.props;
+const { Content, headings } = await render(page);
+const sections = headings.filter((h) => h.depth === 2).map((h) => ({ id: h.slug, title: h.text }));
+---
+
+<Docs title={page.data.title} description={plain(page.data.summary)} current={page.id} sections={sections}>
+	<article>
+		<p class="text-[13px] font-medium text-accent">{page.data.group}</p>
+		<h1 class="mt-2 text-[32px] leading-10 font-semibold tracking-[-0.02em] text-fg">{page.data.title}</h1>
+		<p class="mt-3 text-[17px] leading-7 text-muted" set:html={page.data.summary} />
+		<div class="prose mt-9">
+			<Content />
+		</div>
+	</article>
+
+	<nav aria-label="Previous and next" class="mt-16 grid grid-cols-2 gap-3">
+		{
+			previous ? (
+				<a href={docHref(previous.id)} class="group flex flex-col gap-1 rounded-xl px-4 py-3.5 ring-1 ring-line transition-colors hover:bg-white/3 hover:ring-line-strong">
+					<span class="text-[13px] text-dim">Previous</span>
+					<span class="text-sm font-medium text-fg">← {previous.data.title}</span>
+				</a>
+			) : (
+				<span />
+			)
+		}
+		{
+			next && (
+				<a href={docHref(next.id)} class="group flex flex-col items-end gap-1 rounded-xl px-4 py-3.5 text-right ring-1 ring-line transition-colors hover:bg-white/3 hover:ring-line-strong">
+					<span class="text-[13px] text-dim">Next</span>
+					<span class="text-sm font-medium text-fg">{next.data.title} →</span>
+				</a>
+			)
+		}
+	</nav>
+</Docs>

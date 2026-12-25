@@ -1,0 +1,153 @@
+# nit's tools and tasks. `mise install` gets the tools at these versions; `mise run <task>`
+# (or `mise <task>`) runs a task, `mise tasks` lists them. Arguments after `--` go to the task.
+
+# Mr Boxington's native integration needs this mise or newer.
+min_version = "2026.9.2"
+
+[tools]
+bun = "1.4.4"
+# The same version rust-toolchain.toml pins, which cargo and CI read: keep the two in step.
+# mr_boxington runs cargo through mbx, a shared cache of compiled crates
+# (https://mr-boxington.jdx.dev): a new worktree or a clean build restores its dependencies
+# instead of compiling them. Pull request checks turn it off with mise.ci.toml.
+rust = { version = "1.100.0", components = "clippy,rustfmt", mr_boxington = true }
+mr-boxington = "1.30.0"
+
+[tasks.install]
+description = "The page's dependencies"
+# bun leaves node_modules untouched when nothing changed: the marker says when it last ran.
+run = ["bun install --frozen-lockfile", "touch node_modules/.mise-installed"]
+sources = ["package.json", "bun.lock"]
+outputs = ["node_modules/.mise-installed"]
+
+[tasks."build:ui"]
+description = "Build the page into dist/ui, where the binary embeds it from"
+depends = ["install"]
+run = "bunx --bun vite build"
+sources = ["web/**/*", "vite.config.ts", "bun.lock"]
+outputs = ["dist/ui/index.html"]
+
+[tasks.dev]
+description = "Run nit from source, reviewing nit itself: mise dev -- <branch or pr>"
+depends = ["build:ui"]
+run = "cargo run --manifest-path crates/Cargo.toml -p nit --"
+
+[tasks."dev:ui"]
+description = "Vite with hot reload, beside a running nit on NIT_PORT (default 5486): open a review at http://localhost:5173/r/<id>/"
+depends = ["install"]
+run = "bunx --bun vite"
+
+[tasks.docs]
+description = "Write the docs pages into site/src/content/pages, where nit.sidwebworks.com/docs is built from (site/ builds run it themselves): mise docs -- [folder]"
+depends = ["install"]
+run = "bun scripts/docs.ts"
+
+[tasks.build]
+description = "An optimised nit for this machine, in crates/target/local/nit: run it in any repository (mise release builds the published kind)"
+depends = ["build:ui"]
+dir = "crates"
+run = "cargo build --profile local -p nit"
+
+[tasks."bench:impact"]
+description = "Time impact cold and warm on a generated repository of 3,000 long TypeScript files (cold under 1s, warm under 300ms here), or on a checkout: mise bench:impact -- <checkout> [base]"
+dir = "crates"
+run = """
+if [ $# -gt 0 ]; then
+  cargo run -q --profile local -p nit-code --example impact_time -- "$@" > /dev/null
+else
+  dir=$(mktemp -d)
+  cargo run -q --profile local -p nit-code --example impact_time -- --generate "$dir" 3000 > /dev/null
+  rm -rf "$dir"
+fi
+"""
+
+[tasks.test]
+description = "The engine's, the server's and the page's tests"
+depends = ["install"]
+run = ["cargo test --manifest-path crates/Cargo.toml", "bun test"]
+
+[tasks.e2e]
+description = "The browser tests: a debug nit and a stand-in GitHub for each worker, Chromium through e2e (e2e/README.md): mise e2e -- [folder or file]"
+depends = ["build:ui"]
+dir = "e2e"
+# The runner sends usage data unless told not to.
+run = """
+bun install --frozen-lockfile
+bun ../node_modules/typescript/bin/tsc --noEmit -p .
+cargo build --manifest-path ../crates/Cargo.toml -p nit
+E2E_TELEMETRY_DISABLED=1 bunx e2e run "$@"
+"""
+
+[tasks.check]
+description = "Everything CI checks: format, lints, types, tests"
+depends = ["test"]
+run = [
+  "cargo fmt --manifest-path crates/Cargo.toml --check",
+  "cargo clippy --manifest-path crates/Cargo.toml --all-targets -- -D warnings",
+  "bunx tsc --noEmit",
+  "bunx biome check web e2e scripts vite.config.ts",
+  "bun scripts/languages.ts --check",
+  "bun scripts/layers.ts --check",
+  "bun scripts/compiler.ts",
+]
+
+[tasks.release]
+description = "Build and pack a release in dist/release: mise release -- <os-arch> (on a Mac, mise release:local builds all four)"
+depends = ["install"]
+run = "bun scripts/compile.ts"
+
+[tasks."release:local"]
+description = "Release nit from this Mac: build all four platforms, try them, then push the tag and publish the release and the Homebrew formula. Tag the commit first (git tag -a vX.Y.Z, the message is the notes); --no-publish builds only"
+depends = ["install"]
+run = "bun scripts/release.ts"
+# Linux builds on a Mac with cargo-zigbuild: Zig is the C compiler and linker for musl.
+tools = { zig = "0.15.2", "aqua:rust-cross/cargo-zigbuild" = "0.24.1" }
+
+[tasks."install:local"]
+description = "Build nit and install it as your nit (~/.local/bin, or NIT_INSTALL_DIR): the quick build of mise build, or with --release the one that will be published, to try it before releasing. It asks for a licence key as a release does, unless given --pro. The nit it replaces is kept beside it as nit.previous"
+usage = """
+flag "--release" help="Build it as it will be published: minutes, where the default takes seconds"
+flag "--pro" help="nit Pro without a licence key, as in any other build of your own"
+"""
+run = """
+#!/bin/sh
+set -eu
+# Compiled in (license.rs): a nit built with it asks for a key.
+if [ "${usage_pro:-}" = true ]; then unset NIT_REQUIRE_KEY; else export NIT_REQUIRE_KEY=1; fi
+if [ "${usage_release:-}" = true ]; then
+  mise run release
+  bin=dist/release/pkg/nit
+else
+  mise run build
+  bin=crates/target/local/nit
+fi
+dir="${NIT_INSTALL_DIR:-$HOME/.local/bin}"
+mkdir -p "$dir"
+# The one you had, to go back to: mv "$dir/nit.previous" "$dir/nit"
+if [ -f "$dir/nit" ]; then cp -p "$dir/nit" "$dir/nit.previous"; fi
+# Copied beside it and renamed over it, so a nit that is running is never half-written.
+cp "$bin" "$dir/nit.new"
+chmod 755 "$dir/nit.new"
+mv -f "$dir/nit.new" "$dir/nit"
+"$dir/nit" --version
+echo "Installed $dir/nit. A nit already running is the old one until you stop it: nit stop"
+"""
+
+[tasks."bench:review"]
+description = "Time opening a review of 40 to 100,000 changed files on generated repositories, on a private nit of its own: mise bench:review -- --files 10000,100000"
+run = "bun scripts/bench-review.ts"
+
+[tasks."site:dev"]
+description = "nit.sidwebworks.com (site/): its page and docs, with hot reload"
+dir = "site"
+run = ["bun install --frozen-lockfile", "bun run dev"]
+
+[tasks."site:build"]
+description = "Build nit.sidwebworks.com (site/) into site/dist"
+dir = "site"
+run = ["bun install --frozen-lockfile", "bun run build"]
+
+[tasks."site:deploy"]
+description = "Build nit.sidwebworks.com and put it live on Cloudflare"
+dir = "site"
+run = ["bun install --frozen-lockfile", "bun run deploy"]

@@ -1,0 +1,44 @@
+name: Deploy the site
+
+# nit.sidwebworks.com (site/): nit's page and its docs. The docs pages are written from
+# web/docs/pages at build time, and the keys they show come from web/commands/actions.tsx.
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - site/**
+      - web/docs/**
+      - web/commands/actions.tsx
+      - web/ui/keys.ts
+      - scripts/docs.ts
+      - .github/workflows/deploy-site.yml
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-site
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    # A fork has no site to deploy.
+    if: github.repository == 'sidwebworks/nit'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Bun at the version mise.toml pins; the site needs nothing else.
+      - uses: jdx/mise-action@v2
+        with:
+          install_args: bun
+      # The docs script reads key names through the page's own dependencies.
+      - run: bun install --frozen-lockfile
+      - run: bun install --frozen-lockfile && bun run build
+        working-directory: site
+      # Only the upload is given the token.
+      - run: bunx wrangler deploy
+        working-directory: site
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

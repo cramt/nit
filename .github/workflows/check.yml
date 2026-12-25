@@ -1,0 +1,67 @@
+# What a pull request is checked for: mise check on Linux and on a Mac (the menu bar is Mac code),
+# the browser tests, and the site. It reads the code and nothing else: no secrets, no writing.
+name: check
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+# mise.ci.toml: cargo without Mr Boxington; rust-cache keeps the dependencies built instead.
+env:
+  MISE_ENV: ci
+  MISE_DISABLE_TOOLS: mr-boxington
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@v2
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: crates
+      # The binary embeds the page, so the page comes first.
+      - run: mise run build:ui
+      - run: mise run check
+
+  e2e:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@v2
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: crates
+      - run: mise run e2e -- --shard ${{ matrix.shard }}/2
+
+  site:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@v2
+        with:
+          install_args: bun
+      # The docs are written with the page's own dependencies.
+      - run: mise run install
+      - run: mise run site:build

@@ -1,0 +1,59 @@
+/* The page's own base: type, focus, disabled, selection, scrollbars, and no italics anywhere. */
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 20px;
+    letter-spacing: -0.01em;
+    font-feature-settings: "cv11", "ss01";
+  }
+  /* Mono text keeps to its own grid: no tracking, whatever it sits in. */
+  code,
+  kbd,
+  pre,
+  samp,
+  .font-mono {
+    letter-spacing: 0;
+  }
+  /* One disabled look for every button. */
+  button:disabled {
+    opacity: 0.45;
+    pointer-events: none;
+  }
+  :focus-visible {
+    outline: 2px solid color-mix(in oklch, var(--accent) 70%, transparent);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--accent-tint);
+    color: var(--ink);
+  }
+  p {
+    text-wrap: pretty;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+}
+
+/* No italics anywhere: syntax themes italicise comments and keywords, markdown its emphasis. */
+*,
+*::before,
+*::after {
+  /* biome-ignore lint/complexity/noImportantStyles: beats themes' inline token styles */
+  font-style: normal !important;
+}

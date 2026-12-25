@@ -1,0 +1,39 @@
+[package]
+name = "nit-repo"
+description = "The repository and its forge: git, GitHub, checkouts, snapshots, file categories and merges"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+nit-app.workspace = true
+nit-core.workspace = true
+nit-providers.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "fs", "signal", "net", "io-std"] }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+regex.workspace = true
+globset.workspace = true
+reqwest.workspace = true
+toml.workspace = true
+toml_edit.workspace = true
+sha1.workspace = true
+gix.workspace = true
+anyhow.workspace = true
+futures-util.workspace = true
+icu_collator.workspace = true
+moka.workspace = true
+async-trait.workspace = true
+
+[dev-dependencies]
+# Tests never read your config.toml or your keychain.
+nit-app = { workspace = true, features = ["testing"] }
+# A stand-in for GitHub.
+axum.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true

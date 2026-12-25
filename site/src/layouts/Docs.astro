@@ -1,0 +1,279 @@
+---
+// The frame of every docs page: the pages by group with a search box on the left, the page in
+// the middle, and its sections on the right. Below 1024px the list folds into a menu.
+import "@/styles/docs.css";
+import { Font } from "astro:assets";
+import { docHref, getPages } from "@/lib/pages";
+import { searchIndex } from "@/lib/search";
+
+interface Props {
+	title: string;
+	description: string;
+	/** The page shown, marked in the list. */
+	current?: string;
+	/** Its sections, for "On this page". */
+	sections?: { id: string; title: string }[];
+}
+
+const { title, description, current, sections = [] } = Astro.props;
+const { groups } = await getPages();
+const index = await searchIndex();
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<meta name="theme-color" content="#010c16" />
+		<title>{title} · nit docs</title>
+		<meta name="description" content={description} />
+		<link rel="canonical" href={canonical} />
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="nit docs" />
+		<meta property="og:title" content={`${title} · nit docs`} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={canonical} />
+		<Font cssVariable="--font-inter" preload={[{ weight: "400" }, { weight: "600" }]} />
+	</head>
+	<body class="min-h-svh">
+		<a href="#page" class="sr-only z-50 rounded-lg bg-fg px-4 py-2 text-sm text-bg focus:not-sr-only focus:fixed focus:top-4 focus:left-4">Skip to the page</a>
+
+		<!-- Below 1024px: a bar with the menu that opens the list. -->
+		<div class="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-bg/85 px-4 backdrop-blur-md lg:hidden">
+			<a href="/" class="flex items-center gap-2 text-[15px] font-semibold">
+				<img src="/favicon.svg" alt="" width="20" height="20" class="size-5" />
+				nit
+			</a>
+			<a href="/docs/" class="text-[15px] text-dim">Docs</a>
+			<button type="button" data-menu class="ml-auto flex h-8 items-center gap-2 rounded-lg px-3 text-sm text-muted ring-1 ring-line transition-colors hover:text-fg" aria-expanded="false" aria-controls="side">
+				Menu
+			</button>
+		</div>
+
+		<div class="mx-auto flex max-w-[1440px]">
+			<aside
+				id="side"
+				class="fixed inset-y-0 left-0 z-40 flex w-[272px] -translate-x-full flex-col border-r border-line bg-side transition-transform duration-200 ease-(--ease-out) data-open:translate-x-0 lg:sticky lg:top-0 lg:h-svh lg:translate-x-0 lg:transition-none"
+			>
+				<div class="flex h-14 shrink-0 items-center gap-2.5 px-5 lg:h-16">
+					<a href="/" class="flex items-center gap-2.5 text-[15px] font-semibold">
+						<img src="/favicon.svg" alt="" width="22" height="22" class="size-5.5" />
+						nit
+					</a>
+					<span class="h-4 w-px bg-line-strong" aria-hidden="true"></span>
+					<a href="/docs/" class="text-[15px] text-muted transition-colors hover:text-fg">Docs</a>
+				</div>
+
+				<div class="px-4 pb-3">
+					<label class="group flex h-9 items-center gap-2 rounded-lg bg-white/4 px-2.5 ring-1 ring-line transition-shadow focus-within:ring-accent/60">
+						<svg viewBox="0 0 16 16" class="size-3.5 shrink-0 text-dim" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="4.5"></circle><path d="m10.5 10.5 3 3"></path></svg>
+						<input
+							data-search
+							type="search"
+							placeholder="Search the docs"
+							aria-label="Search the docs"
+							role="combobox"
+							aria-expanded="false"
+							aria-controls="results"
+							autocomplete="off"
+							spellcheck="false"
+							class="min-w-0 flex-1 bg-transparent text-sm text-fg outline-none placeholder:text-dim [&::-webkit-search-cancel-button]:hidden"
+						/>
+						<kbd data-search-key class="h-5 min-w-5 text-[11px]">⌘K</kbd>
+					</label>
+				</div>
+
+				<div id="results" role="listbox" aria-label="Pages that match" class="hidden min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-3 pb-6" data-results></div>
+
+				<nav data-nav aria-label="Docs pages" class="min-h-0 flex-1 overflow-y-auto px-3 pb-6">
+					{
+						groups.map((group) => (
+							<div class="mt-4 first:mt-1">
+								<h2 class="px-2 pb-1.5 text-[13px] font-semibold text-fg">{group.name}</h2>
+								<ul class="flex flex-col gap-px">
+									{group.pages.map((page) => (
+										<li>
+											<a
+												href={docHref(page.id)}
+												aria-current={page.id === current ? "page" : undefined}
+												class="flex h-8 items-center rounded-md px-2 text-sm text-muted transition-colors duration-150 hover:bg-white/4 hover:text-fg aria-[current=page]:bg-white/7 aria-[current=page]:text-fg"
+											>
+												{page.data.title}
+											</a>
+										</li>
+									))}
+								</ul>
+							</div>
+						))
+					}
+				</nav>
+
+				<div class="flex shrink-0 items-center gap-4 border-t border-line px-5 py-3.5 text-[13px] text-dim">
+					<a href="/" class="transition-colors hover:text-fg">nit home</a>
+					<a href="/#install" class="transition-colors hover:text-fg">Install</a>
+					<a href="/#pricing" class="transition-colors hover:text-fg">Pricing</a>
+				</div>
+			</aside>
+			<div data-scrim class="fixed inset-0 z-30 hidden bg-black/50 lg:hidden"></div>
+
+			<div class="flex min-w-0 flex-1 justify-center gap-12 px-5 sm:px-10 xl:px-14">
+				<main id="page" class="w-full max-w-[680px] min-w-0 pt-10 pb-24 lg:pt-16">
+					<slot />
+				</main>
+				{
+					sections.length > 0 && (
+						<nav aria-label="On this page" class="sticky top-16 hidden h-fit w-[200px] shrink-0 pt-16 xl:block">
+							<p class="pb-2 text-[13px] font-medium text-fg">On this page</p>
+							<ul class="flex flex-col border-l border-line">
+								{sections.map((s) => (
+									<li>
+										<a
+											href={`#${s.id}`}
+											data-section={s.id}
+											class="-ml-px block border-l border-transparent py-1 pl-3.5 text-[13px] text-dim transition-colors hover:text-fg aria-[current=location]:border-accent aria-[current=location]:text-fg"
+										>
+											{s.title}
+										</a>
+									</li>
+								))}
+							</ul>
+						</nav>
+					)
+				}
+			</div>
+		</div>
+
+		<script type="application/json" id="search-index" set:html={JSON.stringify(index)} />
+	</body>
+</html>
+
+<script>
+	import type { Entry } from "@/lib/search";
+
+	// The menu below 1024px: the list slides in over the page, and Esc or a tap outside closes it.
+	const side = document.getElementById("side")!;
+	const scrim = document.querySelector<HTMLElement>("[data-scrim]")!;
+	const menu = document.querySelector<HTMLButtonElement>("[data-menu]")!;
+	const setMenu = (open: boolean) => {
+		side.toggleAttribute("data-open", open);
+		scrim.classList.toggle("hidden", !open);
+		menu.setAttribute("aria-expanded", String(open));
+	};
+	menu.addEventListener("click", () => setMenu(!side.hasAttribute("data-open")));
+	scrim.addEventListener("click", () => setMenu(false));
+
+	// Search: pages whose title holds every word typed, then sections whose title does, then the
+	// other pages that mention them all. ↑ ↓ pick, Enter opens, Esc empties the box.
+	const index: Entry[] = JSON.parse(document.getElementById("search-index")!.textContent!);
+	const input = document.querySelector<HTMLInputElement>("[data-search]")!;
+	const results = document.querySelector<HTMLElement>("[data-results]")!;
+	const nav = document.querySelector<HTMLElement>("[data-nav]")!;
+	const keyHint = document.querySelector<HTMLElement>("[data-search-key]")!;
+	if (!/Mac|iPhone|iPad/.test(navigator.platform)) keyHint.textContent = "Ctrl K";
+
+	type Hit = { href: string; label: string; hint: string };
+	let hits: Hit[] = [];
+	let at = 0;
+
+	const find = (query: string): Hit[] => {
+		const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+		if (!words.length) return [];
+		const holds = (text: string) => words.every((w) => text.toLowerCase().includes(w));
+		const titles = index.filter((p) => holds(p.title));
+		const sections = index.flatMap((p) => p.sections.filter((s) => holds(s.title)).map((s) => ({ p, s })));
+		const named = new Set([...titles, ...sections.map((x) => x.p)]);
+		const mentions = index.filter((p) => !named.has(p) && holds(`${p.title} ${p.summary} ${p.text}`));
+		return [
+			...titles.map((p) => ({ href: p.href, label: p.title, hint: p.summary })),
+			...sections.map(({ p, s }) => ({ href: `${p.href}#${s.id}`, label: s.title, hint: p.title })),
+			...mentions.map((p) => ({ href: p.href, label: p.title, hint: p.summary })),
+		].slice(0, 12);
+	};
+
+	const draw = () => {
+		const query = input.value.trim();
+		const searching = query.length > 0;
+		nav.classList.toggle("hidden", searching);
+		results.classList.toggle("hidden", !searching);
+		results.classList.toggle("flex", searching);
+		input.setAttribute("aria-expanded", String(searching));
+		keyHint.classList.toggle("hidden", searching);
+		if (!searching) return input.removeAttribute("aria-activedescendant");
+		results.replaceChildren(
+			...(hits.length
+				? hits.map((hit, i) => {
+						const a = document.createElement("a");
+						a.href = hit.href;
+						a.id = `hit-${i}`;
+						a.setAttribute("role", "option");
+						a.setAttribute("aria-selected", String(i === at));
+						a.className = "flex flex-col gap-0.5 rounded-md px-2 py-1.5 text-sm text-muted hover:bg-white/4 aria-selected:bg-white/7 aria-selected:text-fg";
+						const label = document.createElement("span");
+						label.className = "truncate font-medium";
+						label.textContent = hit.label;
+						const hint = document.createElement("span");
+						hint.className = "truncate text-[13px] text-dim";
+						hint.textContent = hit.hint;
+						a.append(label, hint);
+						return a;
+					})
+				: [Object.assign(document.createElement("p"), { className: "px-2 py-6 text-center text-sm text-dim", textContent: `No page mentions “${query}”` })]),
+		);
+		if (hits.length) input.setAttribute("aria-activedescendant", `hit-${at}`);
+		else input.removeAttribute("aria-activedescendant");
+	};
+
+	input.addEventListener("input", () => {
+		hits = find(input.value);
+		at = 0;
+		draw();
+	});
+	input.addEventListener("keydown", (e) => {
+		if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+			if (!hits.length) return;
+			e.preventDefault();
+			at = (at + (e.key === "ArrowDown" ? 1 : -1) + hits.length) % hits.length;
+			draw();
+			document.getElementById(`hit-${at}`)?.scrollIntoView({ block: "nearest" });
+		} else if (e.key === "Enter" && hits[at]) {
+			e.preventDefault();
+			location.assign(hits[at].href);
+		} else if (e.key === "Escape") {
+			e.preventDefault();
+			if (input.value) {
+				input.value = "";
+				hits = [];
+				draw();
+			} else input.blur();
+		}
+	});
+	addEventListener("keydown", (e) => {
+		const typing = e.target instanceof HTMLElement && e.target.closest("input, textarea, [contenteditable]");
+		if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !typing)) {
+			e.preventDefault();
+			setMenu(innerWidth < 1024);
+			input.focus();
+			input.select();
+		} else if (e.key === "Escape" && side.hasAttribute("data-open")) setMenu(false);
+	});
+
+	// "On this page" marks the section you are reading: the last heading above a line a fifth of
+	// the way down the window.
+	const marks = [...document.querySelectorAll<HTMLAnchorElement>("[data-section]")];
+	const headings = marks.map((m) => document.getElementById(m.dataset.section!)).filter((h): h is HTMLElement => !!h);
+	const mark = () => {
+		const line = innerHeight / 5;
+		const reading = headings.filter((h) => h.getBoundingClientRect().top <= line).at(-1) ?? headings[0];
+		for (const m of marks) {
+			if (m.dataset.section === reading?.id) m.setAttribute("aria-current", "location");
+			else m.removeAttribute("aria-current");
+		}
+	};
+	if (headings.length) {
+		addEventListener("scroll", mark, { passive: true });
+		mark();
+	}
+</script>

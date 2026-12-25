@@ -1,0 +1,353 @@
+/* The hover card, the first-load loader and the toasts. */
+
+@keyframes fade-in {
+  to {
+    opacity: 1;
+  }
+}
+
+/* What the language server knows about a word (Hover.tsx): a tight box,
+   the signature in the code font, a hairline, then the docs. Long docs scroll inside it. */
+/* Nothing to show yet (the Markdown parser is still loading): no empty box, button or not. */
+.hover-card:not(:has(.md)) {
+  display: none;
+}
+
+/* The control that opens the card in a bigger view: at the card's top right, staying there while
+   long docs scroll, over the signature's end rather than beside it. */
+.hover-card-expand {
+  position: sticky;
+  top: 3px;
+  float: right;
+  margin: 3px 3px -23px 0;
+  z-index: 1;
+  background: var(--overlay);
+}
+
+.hover-card {
+  position: fixed;
+  z-index: 50;
+  max-width: 500px;
+  overflow: auto;
+  border-radius: var(--radius-card);
+  background: var(--overlay);
+  box-shadow: var(--shadow-pop);
+  font-size: 13px;
+  line-height: 20px;
+  transition: opacity 100ms var(--ease-out);
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.hover-card .md,
+.hover-card-expanded .md {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.hover-card .md > * {
+  margin: 0;
+  padding: 4px 8px;
+}
+
+/* The signature runs under the expand control, not into it. */
+.hover-card .md > :first-child {
+  padding-right: 30px;
+}
+
+/* The signature is the card's own text, not a block inside it, with a hairline under it. */
+.hover-card .md pre,
+.hover-card-expanded .md pre {
+  margin: 0;
+  padding: 0;
+  box-shadow: none;
+  background: none;
+  font-size: 12px;
+  line-height: 18px;
+  white-space: pre-wrap;
+}
+
+/* One hairline, between the signature and the docs. Language servers send their own rule there
+   (rust-analyzer's `---`), which would draw a second, padded one. */
+.hover-card .md hr,
+.hover-card-expanded .md hr {
+  display: none;
+}
+
+.hover-card .md > :is(:has(> pre), hr) + :not(:has(> pre), hr),
+.hover-card-expanded .md > :is(:has(> pre), hr) + :not(:has(> pre), hr) {
+  border-top: 1px solid var(--line);
+}
+
+/* The same card opened bigger (HoverCard.tsx): the docs at a readable measure and size. */
+.hover-card-expanded {
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.hover-card-expanded .md > * {
+  margin: 0;
+  padding: 8px 16px;
+}
+
+/* A plain fence gets the same room (the signature rule above takes it away). */
+.hover-card-expanded .md > pre {
+  padding: 8px 16px;
+}
+
+/* The loader (Loading in main.tsx). It fades in after 150ms, so a fast
+   load never flashes it. */
+/* A file whose lines are on their way: said only if they take a moment, as the page's loader is. */
+.coming {
+  opacity: 0;
+  animation: fade-in 200ms ease-out 150ms forwards;
+}
+
+.loading {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  /* The first row sits a little above the middle and new rows grow downward, so nothing moves. */
+  justify-content: center;
+  align-content: start;
+  /* The logo sits over the first row, which stays where it was without one. */
+  padding-top: calc(40vh - 60px);
+  background: var(--page);
+  opacity: 0;
+  animation: fade-in 200ms ease-out 150ms forwards;
+}
+
+/* nit's logo, at the left edge of the steps it stands over. */
+.loading-logo {
+  width: 40px;
+  height: 40px;
+  margin-bottom: 20px;
+}
+
+.loading-steps {
+  display: grid;
+  /* Wide enough for a step's detail, so the list doesn't re-center as details arrive. */
+  min-width: min(480px, 100vw - 32px);
+  grid-template-columns: 14px auto auto 1fr;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 10px;
+  font-size: 13px;
+}
+
+.loading-steps li {
+  display: contents;
+}
+
+/* Each part keeps its column, so a row without a detail never shifts the next row over. */
+.loading-steps li > :first-child {
+  grid-column: 1;
+}
+
+.loading-steps li > * {
+  transition:
+    opacity 240ms var(--ease-out),
+    transform 240ms var(--ease-out);
+  @starting-style {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.loading-label {
+  grid-column: 2;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.loading-detail {
+  grid-column: 3;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.loading-time {
+  grid-column: 4;
+  justify-self: end;
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.loading-mark {
+  width: 14px;
+  height: 14px;
+  color: var(--ink-3);
+}
+
+/* Work under way (ui/Working.tsx Shimmer, the loading step being done): a light passes over its words. */
+.shimmer,
+.loading-steps li:not([data-done]) .loading-label {
+  background: linear-gradient(90deg, var(--ink-3) 35%, var(--ink) 50%, var(--ink-3) 65%) 0 0 / 200% 100%;
+  background-clip: text;
+  color: transparent;
+  animation: loading-shimmer 1.6s linear infinite;
+}
+
+.loading-steps li:not([data-done]) .loading-label {
+  grid-column: 2 / 4;
+}
+
+@keyframes loading-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* A 3×3 grid of pixels lighting in a sweep. */
+.pixels {
+  display: grid;
+  grid-template-columns: repeat(3, 3px);
+  gap: 1px;
+  width: 14px;
+  justify-content: center;
+}
+
+.pixels i {
+  width: 3px;
+  height: 3px;
+  border-radius: 0.5px;
+  background: var(--ink-3);
+  opacity: 0.25;
+  animation: loading-pixel 1s linear infinite;
+}
+
+.pixels i:nth-child(3n + 2) {
+  animation-delay: 110ms;
+}
+
+.pixels i:nth-child(3n) {
+  animation-delay: 220ms;
+}
+
+.pixels i:nth-child(n + 4) {
+  animation-delay: calc(var(--d, 0ms) + 110ms);
+}
+
+.pixels i:nth-child(n + 7) {
+  animation-delay: calc(var(--d, 0ms) + 220ms);
+}
+
+@keyframes loading-pixel {
+  30% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer,
+  .loading-steps li:not([data-done]) .loading-label {
+    animation: none;
+    background: none;
+    color: var(--ink);
+  }
+  .pixels i {
+    animation: none;
+    opacity: 0.6;
+  }
+}
+
+/* Toasts (app/Toasts.tsx). The newest sits at the bottom centre; the ones before it
+   tuck behind, each a little higher and smaller, showing only their edge. While the pointer or
+   focus is on the stack (Base UI's data-expanded) they fan out upward, each at its own height.
+   They come up from the bottom edge and go back down it, in 180ms. Base UI sets the variables:
+   --toast-index (0 is the newest), --toast-height, --toast-frontmost-height, --toast-offset-y
+   (the heights of the newer ones below), --toast-swipe-movement-y. */
+.toast-viewport {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 16px;
+  z-index: 60;
+  width: min(360px, calc(100vw - 32px));
+  margin-inline: auto;
+}
+/* A page with a bar of key hints at its foot keeps it in sight: toasts come in above it. */
+body:has([data-key-hints]) .toast-viewport {
+  bottom: 52px;
+}
+
+.toast {
+  --toast-gap: 8px;
+  --toast-peek: 8px;
+  --toast-y: calc(var(--toast-index) * var(--toast-peek) * -1);
+  --toast-scale: calc(1 - var(--toast-index) * 0.05);
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: calc(100 - var(--toast-index));
+  height: var(--toast-frontmost-height, auto);
+  transform-origin: bottom center;
+  transform: translateY(calc(var(--toast-y) + var(--toast-swipe-movement-y, 0px))) scale(var(--toast-scale));
+  transition:
+    transform 180ms var(--ease-out),
+    opacity 180ms var(--ease-out),
+    height 180ms var(--ease-out);
+}
+
+/* The gap between fanned-out toasts still counts as on them, so the stack doesn't fold back. */
+.toast::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  height: calc(var(--toast-gap) + 1px);
+}
+
+.toast[data-expanded] {
+  --toast-y: calc((var(--toast-offset-y) + var(--toast-index) * var(--toast-gap)) * -1);
+  --toast-scale: 1;
+  height: var(--toast-height);
+}
+
+/* Behind the front one and folded: only its edge shows, not its words. */
+.toast-body {
+  transition: opacity 180ms var(--ease-out);
+}
+.toast[data-behind]:not([data-expanded]) {
+  overflow: hidden;
+}
+.toast[data-behind]:not([data-expanded]) .toast-body {
+  opacity: 0;
+}
+
+.toast[data-starting-style] {
+  --toast-y: calc(100% + 16px);
+  opacity: 0;
+}
+.toast[data-ending-style] {
+  --toast-y: calc(var(--toast-index) * var(--toast-peek) * -1 + 12px);
+  opacity: 0;
+}
+.toast[data-limited] {
+  opacity: 0;
+}
+.toast[data-swiping] {
+  transition: none;
+}
+
+/* The AI's avatar: a glass sphere of the accent, a lighter
+   bubble and a hue-turned one inside, a highlight top left, and shade at the foot. */
+.marble {
+  background:
+    radial-gradient(circle at 32% 28%, oklch(1 0 0 / 0.85) 0 7%, transparent 20%),
+    radial-gradient(circle at 68% 66%, oklch(from var(--accent) calc(l + 0.12) c h / 0.9) 0 16%, transparent 38%),
+    radial-gradient(circle at 34% 68%, oklch(from var(--accent) l c calc(h + 50) / 0.85) 0 12%, transparent 32%),
+    radial-gradient(circle at 50% 45%, var(--accent) 0 50%, oklch(from var(--accent) calc(l - 0.22) c h) 100%);
+  box-shadow:
+    inset 0 -2px 3px oklch(0 0 0 / 0.35),
+    inset 0 1px 2px oklch(1 0 0 / 0.35);
+}

@@ -1,0 +1,21 @@
+---
+source: nit-core/tests/fixtures.rs
+expression: out
+---
+definitions
+  1:0-1:27 constant std @1:6 internal
+  2:0-2:36 constant Allocator @2:6 internal
+  4:0-4:28 constant limit @4:10 exported
+  5:0-5:21 variable counter @5:4 internal
+  8:0-20:2 class Store @8:10 exported
+  12:4-14:5 method init @12:11 exported
+  16:4-19:5 method count @16:7 internal
+  22:0-22:37 enum Mode @22:10 exported
+  24:0-27:2 class Bits @24:6 internal
+  29:0-29:49 type Error @29:10 exported
+  31:0-35:2 class Handle @31:6 internal
+  32:4-34:5 method close @32:11 exported
+  37:0-39:1 function helper @37:7 exported
+  41:0-43:1 function hidden @41:3 internal
+  45:0-47:1 test helper adds one @45:6 internal
+identifiers: 62

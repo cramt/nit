@@ -1,0 +1,11 @@
+# Pages: browsers keep them for a minute, then show their copy at once while fetching a fresh one
+# (for up to a day). A request matching two rules gets their Cache-Control values joined, so these
+# never match the build files below.
+/
+  Cache-Control: public, max-age=60, stale-while-revalidate=86400
+/docs/:page/
+  Cache-Control: public, max-age=60, stale-while-revalidate=86400
+
+# Hashed build files never change.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable

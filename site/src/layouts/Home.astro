@@ -1,0 +1,38 @@
+---
+// nit's page: the frame (frame/Shell.astro) gives it the ⌘K menu, which also lists the docs, and a
+// footer line; its own colours come from components/nit.css.
+import Shell, { type PaletteGroup } from "@/frame/Shell.astro";
+import { docHref, getPages } from "@/lib/pages";
+import { CARD_VERSION } from "@/og-card";
+
+interface Props {
+	title: string;
+	description: string;
+}
+
+const { title, description } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const image = new URL(`/og.png?v=${CARD_VERSION}`, Astro.site).href;
+
+const { pages } = await getPages();
+const groups: PaletteGroup[] = [{ name: "Docs", items: pages.map((p) => ({ label: p.data.title, href: docHref(p.id), hint: p.data.group })) }];
+---
+
+<Shell title={title} siteTitle="nit" groups={groups} icon="/favicon.svg">
+	<Fragment slot="head">
+		<link rel="canonical" href={url} />
+		<meta name="description" content={description} />
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="nit" />
+		<meta property="og:url" content={url} />
+		<meta property="og:title" content={`nit: ${title}`} />
+		<meta property="og:description" content={description} />
+		<meta property="og:image" content={image} />
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content={`nit: ${title}`} />
+		<meta name="twitter:description" content={description} />
+		<meta name="twitter:image" content={image} />
+	</Fragment>
+	<slot name="head" slot="head" />
+	<slot />
+</Shell>

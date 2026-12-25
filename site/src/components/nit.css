@@ -1,0 +1,398 @@
+/* The nit page's theme (Shell theme="nit"), after Night Owl, one of nit's own themes: the page
+   is a deeper navy than the editor (#011627), so nit's windows read as windows on it. Set in Inter
+   like the app. The page runs the full width of the window; each section sets its own measure. */
+:root[data-theme="nit"] {
+	--color-bg: #010c16;
+	--color-panel: #041a2b;
+	--color-surface: #041a2b;
+	--color-raised: #0b2740;
+	--color-line: rgb(214 222 235 / 9%);
+	--color-line-strong: rgb(214 222 235 / 15%);
+	--color-line-hover: rgb(214 222 235 / 24%);
+	--color-fg: #e3e9f2;
+	--color-muted: #a3b3c6;
+	--color-dim: #6f87a0;
+	--color-accent: #82aaff;
+	--font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+	--font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+	--radius-card: 16px;
+	font-feature-settings: "cv11", "ss01", "ss03";
+}
+:root[data-theme="nit"] body {
+	background: #010c16;
+}
+:root[data-theme="nit"] .rail {
+	border-color: transparent;
+}
+:root[data-theme="nit"] main.rail {
+	max-width: none;
+}
+:root[data-theme="nit"] ::selection {
+	background: rgb(130 170 255 / 30%);
+	color: #fff;
+}
+
+/* nit's controls: 6-8px corners, not the site's pills; the primary one is filled peach. */
+/* Buttons: two sizes (40 and 32), two kinds. Each has a lit top edge and a crisp ring, so it reads
+   as something to press on a dark page; it sinks a little while pressed. Only Buy Pro is primary. */
+:root[data-theme="nit"] .btn {
+	height: 40px;
+	gap: 8px;
+	border-radius: 9px;
+	padding-inline: 16px;
+	font-size: 0.875rem;
+	font-weight: 500;
+	letter-spacing: -0.005em;
+	transition:
+		transform 160ms var(--ease-out),
+		background 160ms ease,
+		box-shadow 160ms ease,
+		color 160ms ease;
+}
+:root[data-theme="nit"] .btn-sm {
+	height: 32px;
+	gap: 6px;
+	border-radius: 8px;
+	padding-inline: 12px;
+	font-size: 0.8125rem;
+}
+:root[data-theme="nit"] .btn:active {
+	transform: scale(0.97);
+}
+:root[data-theme="nit"] .btn:focus-visible {
+	outline: 2px solid #82aaff;
+	outline-offset: 2px;
+}
+
+:root[data-theme="nit"] .btn-primary {
+	background: linear-gradient(to bottom, #a4c1ff, #7ea6ff);
+	color: #031628;
+	font-weight: 600;
+	box-shadow:
+		inset 0 1px 0 rgb(255 255 255 / 45%),
+		inset 0 -1px 0 rgb(1 22 39 / 18%),
+		0 0 0 1px #6f97f2,
+		0 1px 2px rgb(0 0 0 / 40%),
+		0 6px 18px -6px rgb(130 170 255 / 55%);
+}
+:root[data-theme="nit"] .btn-ghost {
+	background: linear-gradient(to bottom, rgb(214 222 235 / 9%), rgb(214 222 235 / 4%));
+	color: #e3e9f2;
+	box-shadow:
+		inset 0 1px 0 rgb(214 222 235 / 9%),
+		0 0 0 1px rgb(214 222 235 / 12%),
+		0 1px 2px rgb(0 0 0 / 45%);
+}
+@media (hover: hover) and (pointer: fine) {
+	:root[data-theme="nit"] .btn-primary:hover {
+		background: linear-gradient(to bottom, #b3cbff, #8cb0ff);
+		box-shadow:
+			inset 0 1px 0 rgb(255 255 255 / 50%),
+			inset 0 -1px 0 rgb(1 22 39 / 18%),
+			0 0 0 1px #7ea6ff,
+			0 1px 2px rgb(0 0 0 / 40%),
+			0 8px 24px -6px rgb(130 170 255 / 70%);
+	}
+	:root[data-theme="nit"] .btn-ghost:hover {
+		background: linear-gradient(to bottom, rgb(214 222 235 / 13%), rgb(214 222 235 / 7%));
+		box-shadow:
+			inset 0 1px 0 rgb(214 222 235 / 11%),
+			0 0 0 1px rgb(214 222 235 / 20%),
+			0 1px 2px rgb(0 0 0 / 45%);
+		color: #fff;
+	}
+}
+
+/* A key: raised, with a darker bottom edge like a keycap. */
+:root[data-theme="nit"] .kbd {
+	height: 22px;
+	min-width: 22px;
+	padding-inline: 5px;
+	border: 0;
+	border-radius: 6px;
+	background: linear-gradient(to bottom, #12304a, #0b2740);
+	color: #c3d0df;
+	font-family: var(--font-sans);
+	font-size: 11.5px;
+	font-weight: 500;
+	box-shadow:
+		inset 0 1px 0 rgb(214 222 235 / 10%),
+		inset 0 -1.5px 0 rgb(0 0 0 / 35%),
+		0 0 0 1px rgb(214 222 235 / 12%);
+}
+
+/* The nit page's mockups: nit's own UI, drawn in HTML in its Night Owl theme,
+   so they stay sharp at any size and match the app. Every class starts with n-. */
+
+.n-ui {
+	--n-bg: #011627;
+	--n-panel: #071d2f;
+	--n-raised: #0d2a3f;
+	--n-overlay: #153450;
+	--n-line: rgb(214 222 235 / 9%);
+	--n-line-strong: rgb(214 222 235 / 15%);
+	--n-fg: #d6deeb;
+	--n-dim: #89a4bb;
+	--n-faint: #4b6479;
+	--n-accent: #82aaff;
+	--n-green: #9ccc65;
+	--n-red: #ef5350;
+	--n-add: rgb(156 204 101 / 7%);
+	--n-del: rgb(239 83 80 / 8%);
+	color: var(--n-fg);
+	font-family: var(--font-sans);
+	font-size: 13px;
+	line-height: 1.45;
+	text-align: left;
+}
+
+/* A window of nit. */
+.n-win {
+	overflow: hidden;
+	border-radius: 12px;
+	background: var(--n-bg);
+	box-shadow:
+		0 0 0 1px rgb(214 222 235 / 12%),
+		inset 0 1px 0 rgb(214 222 235 / 7%),
+		0 16px 40px -8px rgb(0 0 0 / 60%);
+}
+.n-bar {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	height: 40px;
+	padding: 0 14px;
+	border-bottom: 1px solid var(--n-line);
+	white-space: nowrap;
+}
+
+/* Code. */
+.n-code-block {
+	font-family: var(--font-mono);
+	font-size: 12.5px;
+	line-height: 22px;
+	padding: 6px 0;
+}
+.n-ln {
+	display: grid;
+	grid-template-columns: 58px minmax(0, 1fr);
+	white-space: pre;
+	overflow: hidden;
+	text-overflow: clip;
+}
+/* The gutter: four digits with room on both sides, clear of the 2px change bar. */
+.n-ln .n-no {
+	padding: 0 16px 0 8px;
+	text-align: right;
+	color: var(--n-faint);
+	user-select: none;
+}
+.n-ln[data-k="add"] {
+	background: var(--n-add);
+	box-shadow: inset 2px 0 var(--n-green);
+}
+.n-ln[data-k="add"] .n-no {
+	color: var(--n-green);
+}
+.n-ln[data-k="del"] {
+	background: var(--n-del);
+	box-shadow: inset 2px 0 var(--n-red);
+}
+.n-ln[data-k="del"] .n-no {
+	color: var(--n-red);
+}
+.n-ln[data-k="sel"] {
+	background: rgb(130 170 255 / 9%);
+	box-shadow: inset 2px 0 var(--n-accent);
+}
+.n-code-block i {
+	font-style: normal;
+}
+/* Night Owl's own syntax colours: keywords purple, functions blue, strings sand, comments slate. */
+.n-code-block .k {
+	color: #c792ea;
+	font-style: italic;
+}
+.n-code-block .f {
+	color: #82aaff;
+}
+.n-code-block .s {
+	color: #ecc48d;
+}
+.n-code-block .c {
+	color: #637777;
+	font-style: italic;
+}
+.n-code-block .wa {
+	border-radius: 3px;
+	background: rgb(156 204 101 / 20%);
+}
+.n-code-block .wd {
+	border-radius: 3px;
+	background: rgb(239 83 80 / 24%);
+}
+.n-code-block .hit {
+	border-radius: 3px;
+	background: rgb(130 170 255 / 22%);
+	color: var(--n-fg);
+}
+.n-fold {
+	margin: 4px 10px;
+	padding: 3px 10px;
+	border-radius: 6px;
+	background: var(--n-panel);
+	color: var(--n-dim);
+	font-family: var(--font-sans);
+	font-size: 12px;
+}
+
+/* Small parts. */
+.n-mono {
+	font-family: var(--font-mono);
+}
+.n-dim {
+	color: var(--n-dim);
+}
+.n-faint {
+	color: var(--n-faint);
+}
+.n-add-n {
+	color: var(--n-green);
+}
+.n-del-n {
+	color: var(--n-red);
+}
+.n-accent {
+	color: var(--n-accent);
+}
+/* A comment's label, coloured as nit colours Conventional Comments labels (Comments.tsx). */
+.n-label {
+	display: inline-flex;
+	align-items: center;
+	height: 18px;
+	padding: 0 6px;
+	border-radius: 4px;
+	font-size: 11px;
+	font-weight: 500;
+}
+.n-label[data-label="suggestion"] {
+	background: rgb(156 204 101 / 13%);
+	color: #c5e478;
+}
+.n-label[data-label="question"] {
+	background: rgb(130 170 255 / 15%);
+	color: #b4c9ff;
+}
+.n-chip {
+	display: inline-flex;
+	align-items: center;
+	height: 20px;
+	padding: 0 7px;
+	border-radius: 5px;
+	background: var(--n-raised);
+	color: var(--n-dim);
+	font-size: 11.5px;
+}
+.n-key {
+	display: inline-grid;
+	place-items: center;
+	min-width: 20px;
+	height: 20px;
+	padding: 0 5px;
+	border: 1px solid var(--n-line-strong);
+	border-radius: 5px;
+	background: var(--n-raised);
+	color: var(--n-dim);
+	font-family: var(--font-sans);
+	font-size: 11px;
+	line-height: 1;
+}
+.n-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 26px;
+	padding: 0 10px;
+	border-radius: 7px;
+	background: linear-gradient(to bottom, rgb(214 222 235 / 9%), rgb(214 222 235 / 4%));
+	color: var(--n-fg);
+	font-size: 12px;
+	font-weight: 500;
+	white-space: nowrap;
+	box-shadow:
+		inset 0 1px 0 rgb(214 222 235 / 8%),
+		0 0 0 1px rgb(214 222 235 / 11%);
+}
+.n-btn-primary {
+	background: linear-gradient(to bottom, #a4c1ff, #7ea6ff);
+	color: #031628;
+	font-weight: 600;
+	box-shadow:
+		inset 0 1px 0 rgb(255 255 255 / 40%),
+		0 0 0 1px #6f97f2;
+}
+.n-check {
+	display: inline-grid;
+	place-items: center;
+	width: 14px;
+	height: 14px;
+	border: 1px solid var(--n-line-strong);
+	border-radius: 4px;
+}
+
+/* A card that opens under a line: references, a draft comment, an answer. */
+.n-card {
+	margin: 6px 10px 8px 54px;
+	border: 1px solid var(--n-accent);
+	border-radius: 10px;
+	background: var(--n-panel);
+	font-family: var(--font-sans);
+	font-size: 12.5px;
+	white-space: normal;
+	box-shadow: 0 12px 30px -12px rgb(0 0 0 / 60%);
+}
+.n-card-head {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 9px 12px;
+}
+.n-card-foot {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding: 7px 12px;
+	border-top: 1px solid var(--n-line);
+	color: var(--n-dim);
+	font-size: 11.5px;
+}
+.n-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 4px 12px;
+	border-radius: 6px;
+	white-space: nowrap;
+}
+.n-row[data-on] {
+	background: var(--n-raised);
+}
+
+/* Motion. Each mockup plays a short loop while it is on screen ([data-playing], set by the nit
+   page's script) and holds still otherwise. Every loop's resting style is its last frame, so with
+   reduced motion the mockup shows the finished state. */
+[data-anim]:not([data-playing]) *,
+[data-anim]:not([data-playing]) *::before,
+[data-anim]:not([data-playing]) *::after {
+	animation-play-state: paused !important;
+}
+@media (prefers-reduced-motion: reduce) {
+	[data-anim] *,
+	[data-anim] *::before,
+	[data-anim] *::after {
+		animation: none !important;
+	}
+}
+.n-ui {
+	--loop: 8s;
+}

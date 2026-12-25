@@ -1,0 +1,22 @@
+{
+  "name": "nit-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "docs": "bun ../scripts/docs.ts",
+    "dev": "bun run docs && astro dev",
+    "build": "bun run docs && astro build",
+    "preview": "astro preview",
+    "deploy": "bun run build && wrangler deploy"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.4",
+    "@cf-wasm/og": "^0.5.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.3.2",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "wrangler": "^4.125.0"
+  }
+}

@@ -1,0 +1,412 @@
+/* Rendered Markdown: comments, answers, and a pull request's description. */
+
+/* Rendered Markdown in comments: GitHub's structure, nit's type. */
+.md {
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.md > * + * {
+  margin-top: 0.6em;
+}
+
+.md h1,
+.md h2,
+.md h3,
+.md h4 {
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.md > :is(h1, h2, h3, h4):not(:first-child) {
+  margin-top: 1.2em;
+}
+
+.md h1 {
+  font-size: 20px;
+}
+
+.md h2 {
+  font-size: 15px;
+}
+
+.md h3 {
+  font-size: 14px;
+}
+
+.md a {
+  color: var(--accent-ink);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklch, var(--accent-ink) 35%, transparent);
+  text-underline-offset: 2px;
+}
+
+.md a:hover {
+  text-decoration-color: currentColor;
+}
+
+.md strong {
+  font-weight: 600;
+}
+
+.md code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 0.12em 0.35em;
+  border-radius: var(--radius-chip);
+  background: var(--hover);
+}
+
+.md pre {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 19px;
+  padding: 10px 14px;
+}
+
+/* A code block: a quiet inset with no outline, inside the text's column. Code and diffs wrap a
+   long line; a plain-text block (a diagram) can't, so it scrolls inside itself and fades at the
+   edge that hides more (conversation/CodeFrame). */
+.md .code-frame {
+  border-radius: var(--radius-control);
+  background: var(--inset);
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  --fade: 48px;
+}
+
+/* A named block (CodeFrame's header): the inset is the whole block's, the header on top of it. */
+.md .code-block {
+  border-radius: var(--radius-control);
+  background: var(--inset);
+  overflow: hidden;
+}
+
+.md .code-block > .code-frame {
+  border-radius: 0;
+  background: transparent;
+}
+
+.md .code-frame:hover {
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+.md .code-frame pre {
+  width: max-content;
+  min-width: 100%;
+}
+
+.md .code-frame pre.wrap {
+  width: auto;
+}
+
+.md .code-frame[data-more-after] {
+  mask-image: linear-gradient(to left, transparent, #000 var(--fade));
+}
+
+.md .code-frame[data-more-before] {
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade));
+}
+
+.md .code-frame[data-more-before][data-more-after] {
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+}
+
+/* A ```diff block, coloured as nit colours a diff: the whole line tinted, its sign in the colour
+   in a gutter of its own, so a long line wraps under its text, not under the sign. */
+.md .code-frame pre.diff {
+  width: auto;
+  padding-inline: 0;
+}
+
+.md pre.diff .line {
+  display: grid;
+  grid-template-columns: 2ch 1fr;
+  padding-inline: 8px 14px;
+}
+
+.md pre.diff .text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.md pre.diff .line[data-kind="add"] {
+  background: color-mix(in oklch, var(--green) 13%, transparent);
+}
+
+.md pre.diff .line[data-kind="del"] {
+  background: color-mix(in oklch, var(--red) 13%, transparent);
+  color: var(--ink-2);
+}
+
+.md pre.diff .line[data-kind="hunk"] {
+  color: var(--ink-3);
+}
+
+.md pre.diff .sign {
+  user-select: none;
+}
+
+.md pre.diff [data-kind="add"] .sign {
+  color: var(--green);
+}
+
+.md pre.diff [data-kind="del"] .sign {
+  color: var(--red);
+}
+
+.md pre code {
+  padding: 0;
+  background: none;
+  font-size: inherit;
+}
+
+.md ul,
+.md ol {
+  padding-left: 1.4em;
+}
+
+.md ul {
+  list-style: disc;
+}
+
+.md ol {
+  list-style: decimal;
+}
+
+.md li + li {
+  margin-top: 0.2em;
+}
+
+.md li.task-list-item {
+  list-style: none;
+  margin-left: -1.3em;
+}
+
+.md li.task-list-item input {
+  margin-right: 0.45em;
+  accent-color: var(--accent);
+  vertical-align: -1px;
+}
+
+.md blockquote {
+  padding-left: 0.85em;
+  color: var(--ink-2);
+  box-shadow: inset 2px 0 0 var(--line-strong);
+}
+
+/* What a quote or a fold holds is spaced like the comment's own blocks. */
+.md :is(blockquote, details) > * + * {
+  margin-top: 0.6em;
+}
+
+/* GitHub's alerts: a quote that names its kind, the bar and the name in the kind's colour. */
+.md .alert {
+  --alert: var(--accent);
+  --alert-ink: var(--accent-ink);
+  color: var(--ink);
+  box-shadow: inset 2px 0 0 var(--alert);
+}
+
+.md .alert-tip {
+  --alert: var(--green);
+  --alert-ink: var(--green-ink);
+}
+
+.md .alert-warning {
+  --alert: var(--orange);
+  --alert-ink: var(--orange-ink);
+}
+
+.md .alert-caution {
+  --alert: var(--red);
+  --alert-ink: var(--red-ink);
+}
+
+.md .alert-title {
+  font-weight: 600;
+  color: var(--alert-ink);
+}
+
+.md .alert-title + * {
+  margin-top: 0.2em;
+}
+
+/* Footnotes: under a hairline, a size down. */
+.md .footnotes {
+  padding-top: 0.6em;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--ink-2);
+}
+
+.md .footnote-backref {
+  text-decoration: none;
+}
+
+.md hr {
+  border: 0;
+  height: 1px;
+  background: var(--line);
+}
+
+/* Wide tables scroll inside themselves instead of breaking words in every cell. */
+.md table {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.md th,
+.md td {
+  padding: 5px 10px;
+  box-shadow: 0 0 0 1px var(--line);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: normal;
+}
+
+.md td code {
+  white-space: nowrap;
+}
+
+.md th {
+  font-weight: 600;
+  background: var(--inset);
+}
+
+.md details {
+  border-radius: var(--radius-control);
+  box-shadow: 0 0 0 1px var(--line);
+  padding: 6px 10px;
+}
+
+.md summary {
+  cursor: pointer;
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+.md details[open] > summary {
+  margin-bottom: 6px;
+}
+
+/* A <kbd> someone wrote in a comment: drawn like nit's own keys (ui/Kbd), which keep their own look here. */
+.md kbd:not([data-key]) {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 1px 5px;
+  margin-inline: 2px;
+  border-radius: var(--radius-chip);
+  background: var(--hover);
+  color: var(--ink-2);
+  box-shadow: var(--shadow-key);
+}
+
+/* GitHub draws images inline (bots put 16px icons in headings and summaries); Tailwind's
+   base makes every img a block. */
+.md img {
+  display: inline;
+  max-width: 100%;
+  vertical-align: text-bottom;
+  border-radius: var(--radius-control);
+}
+
+.md img[width="16"],
+.md img[height="16"] {
+  border-radius: 0;
+}
+
+/* A PR description, read as a document in its drawer: looser lines and more air between blocks. */
+.doc .md {
+  font-size: 14px;
+  line-height: 23px;
+  color: var(--ink);
+}
+
+.doc .md > * + * {
+  margin-top: 0.85em;
+}
+
+/* Text keeps a readable measure in a wide panel; code, tables and headings' rules take it all. */
+.doc .md > :is(p, ul, ol, blockquote, details, .alert, .footnotes) {
+  max-width: 72ch;
+}
+
+.doc .md > :is(h1, h2, h3, h4):not(:first-child) {
+  margin-top: 1.8em;
+}
+
+.doc .md > :is(.code-frame, .code-block) pre {
+  padding-block: 12px;
+}
+
+/* Highlighted code wraps a long line in the description: it is read here, not edited. */
+.doc .md .code-frame pre:not(.diff, .plain) {
+  width: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.doc .md :is(h1, h2) {
+  font-size: 15px;
+}
+
+.doc .md > :is(h1, h2, h3, h4) + * {
+  margin-top: 0.5em;
+}
+
+/* Quieter inline code: a description can have several on a line. */
+.doc .md :not(pre) > code {
+  color: var(--ink-2);
+  background: color-mix(in oklch, var(--hover) 70%, transparent);
+}
+
+.doc .md li::marker {
+  color: var(--ink-3);
+}
+
+/* Tables as rows, not a grid: a hairline under each, the header in small grey type. */
+.doc .md table {
+  display: table;
+  width: 100%;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.doc .md :is(th, td) {
+  box-shadow: none;
+  border-bottom: 1px solid var(--line);
+  padding: 8px 16px 8px 0;
+}
+
+.doc .md th {
+  background: none;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-3);
+}
+
+.doc .md td:first-child {
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.doc .md h3 {
+  font-size: 14px;
+}
+
+.md pre.wrap {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

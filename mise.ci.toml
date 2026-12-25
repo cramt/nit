@@ -1,0 +1,5 @@
+# Read when MISE_ENV=ci, as .github/workflows/check.yml sets it: cargo without Mr Boxington
+# (the workflow also skips installing it with MISE_DISABLE_TOOLS). rust-cache keeps the
+# dependencies built instead.
+[tools]
+rust = { version = "1.100.0", components = "clippy,rustfmt", mr_boxington = false }

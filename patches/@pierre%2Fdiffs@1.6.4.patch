@@ -1,0 +1,70 @@
+diff --git a/dist/types.d.ts b/dist/types.d.ts
+index f3d9e32eb903585c526b4d22906e31d70b3f2824..2a176bb0070a97d9170a88abf6163ee8033fbb72 100644
+--- a/dist/types.d.ts
++++ b/dist/types.d.ts
+@@ -236,6 +236,11 @@ interface Hunk {
+  * callers want that hydrated state to persist across later renders.
+  */
+ interface FileDiffMetadata {
++  /**
++   * nit patch: highlight ranges computed by the host, replacing the built-in word diff. Keyed by
++   * zero-based index into `additionLines` / `deletionLines`; each range is [start, length].
++   */
++  spanDecorations?: { additions?: Record<number, [number, number][]>; deletions?: Record<number, [number, number][]> };
+   /** The file's name and path. */
+   name: string;
+   /** Previous file path, present only if file was renamed or moved. */
+diff --git a/dist/utils/renderDiffWithHighlighter.js b/dist/utils/renderDiffWithHighlighter.js
+index a067dd165f11393427e1891533eb6537621a2cf9..02f615e5f9f5b07a2c8e0826bd3f5334f7c3a9f9 100644
+--- a/dist/utils/renderDiffWithHighlighter.js
++++ b/dist/utils/renderDiffWithHighlighter.js
+@@ -66,7 +66,21 @@ function renderDiffWithHighlighter(diff, highlighter, options, { forcePlainText,
+ 		callback: ({ hunkIndex, additionLine, deletionLine, type }) => {
+ 			const bucket = getBucketForHunk(hunkIndex);
+ 			const splitLineIndex = additionLine != null ? additionLine.splitLineIndex : deletionLine.splitLineIndex;
+-			if (type === "change" && additionLine != null && deletionLine != null) computeLineDiffDecorations({
++			// nit patch: highlight ranges the host computed (diff.spanDecorations, keyed by index into
++			// additionLines / deletionLines, each [start, length]) replace Pierre's own word diff.
++			// Upstream request: pierrecomputer/pierre#884.
++			if (diff.spanDecorations != null) {
++				if (deletionLine != null) for (const [spanStart, spanLength] of diff.spanDecorations.deletions?.[deletionLine.lineIndex] ?? []) bucket.deletionDecorations.push(createDiffSpanDecoration({
++					line: bucket.deletionContent.length,
++					spanStart,
++					spanLength
++				}));
++				if (additionLine != null) for (const [spanStart, spanLength] of diff.spanDecorations.additions?.[additionLine.lineIndex] ?? []) bucket.additionDecorations.push(createDiffSpanDecoration({
++					line: bucket.additionContent.length,
++					spanStart,
++					spanLength
++				}));
++			} else if (type === "change" && additionLine != null && deletionLine != null) computeLineDiffDecorations({
+ 				additionLine: diff.additionLines[additionLine.lineIndex],
+ 				deletionLine: diff.deletionLines[deletionLine.lineIndex],
+ 				deletionLineIndex: bucket.deletionContent.length,
+diff --git a/dist/worker/worker.js b/dist/worker/worker.js
+index 649be66f3942831d9c7a6665bfaf7a4aca3c6e31..497b17a7023bcb49f45dfefbe010b222050826cc 100644
+--- a/dist/worker/worker.js
++++ b/dist/worker/worker.js
+@@ -1635,7 +1635,21 @@ function renderDiffWithHighlighter(diff, highlighter, options, { forcePlainText,
+ 		callback: ({ hunkIndex, additionLine, deletionLine, type }) => {
+ 			const bucket = getBucketForHunk(hunkIndex);
+ 			const splitLineIndex = additionLine != null ? additionLine.splitLineIndex : deletionLine.splitLineIndex;
+-			if (type === "change" && additionLine != null && deletionLine != null) computeLineDiffDecorations({
++			// nit patch: highlight ranges the host computed (diff.spanDecorations, keyed by index into
++			// additionLines / deletionLines, each [start, length]) replace Pierre's own word diff.
++			// Upstream request: pierrecomputer/pierre#884.
++			if (diff.spanDecorations != null) {
++				if (deletionLine != null) for (const [spanStart, spanLength] of diff.spanDecorations.deletions?.[deletionLine.lineIndex] ?? []) bucket.deletionDecorations.push(createDiffSpanDecoration({
++					line: bucket.deletionContent.length,
++					spanStart,
++					spanLength
++				}));
++				if (additionLine != null) for (const [spanStart, spanLength] of diff.spanDecorations.additions?.[additionLine.lineIndex] ?? []) bucket.additionDecorations.push(createDiffSpanDecoration({
++					line: bucket.additionContent.length,
++					spanStart,
++					spanLength
++				}));
++			} else if (type === "change" && additionLine != null && deletionLine != null) computeLineDiffDecorations({
+ 				additionLine: diff.additionLines[additionLine.lineIndex],
+ 				deletionLine: diff.deletionLines[deletionLine.lineIndex],
+ 				deletionLineIndex: bucket.deletionContent.length,

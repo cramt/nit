@@ -1,0 +1,399 @@
+@import "tailwindcss";
+
+/* static: emit every token, even ones only blocks (outside Tailwind's scan) use. */
+@theme static {
+	--color-bg: oklch(20% 0.004 234);
+	--color-panel: oklch(22% 0.005 234);
+	--color-raised: oklch(26% 0.006 234);
+	--color-line: oklch(100% 0 0 / 6.5%);
+	--color-line-strong: oklch(100% 0 0 / 12%);
+	--color-fg: oklch(96% 0.003 234);
+	--color-muted: oklch(72% 0.008 234);
+	--color-dim: oklch(55% 0.008 234);
+	--color-accent: oklch(88% 0.012 234);
+	--color-ok: oklch(80% 0.1 155);
+	--color-warn: oklch(84% 0.11 75);
+	--color-danger: oklch(75% 0.14 25);
+	/* Faint fill for dashed cards and fields, and the border they get on hover/focus. */
+	--color-surface: oklch(100% 0 0 / 2%);
+	--color-line-hover: oklch(100% 0 0 / 20%);
+
+	--radius-card: 0.75rem;
+	--container-column: 40rem;
+	--container-column-wide: 42rem;
+
+	/* Type sizes: page titles, body text, and small text. */
+	--text-title: 2.75rem;
+	--text-body: 1.0625rem;
+	--text-small: 0.9375rem;
+	/* Space around blocks set into running text (code, callouts, embeds). */
+	--spacing-block: 1.75em;
+
+	/* The --font-plex-* variables come from <Font> in Head.astro. */
+	--font-serif: var(--font-plex-serif), ui-serif, Georgia, serif;
+	--font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+	--font-mono: var(--font-plex-mono), ui-monospace, "SF Mono", Menlo, monospace;
+
+	--ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+	--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+@layer base {
+	html {
+		background: var(--color-bg);
+		color: var(--color-fg);
+		color-scheme: dark;
+		font-family: var(--font-sans);
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+		text-rendering: optimizeLegibility;
+		/* Drafting lines run past their panels on purpose; don't let them widen the page. */
+		overflow-x: clip;
+		font-synthesis: none;
+		scrollbar-width: thin;
+		scrollbar-color: rgb(127 127 127 / 0.35) transparent;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		html {
+			scroll-behavior: smooth;
+		}
+	}
+
+	/* Fine scanlines under a soft vignette, like andyhook's canvas. */
+	body {
+		background:
+			radial-gradient(130% 90% at 50% 0%, transparent 45%, oklch(0% 0 0 / 35%)),
+			repeating-linear-gradient(to bottom, oklch(100% 0 0 / 1.6%) 0 1px, transparent 1px 3px),
+			var(--color-bg);
+		background-attachment: fixed;
+	}
+
+	::selection {
+		background: var(--color-accent);
+		color: var(--color-bg);
+	}
+
+	:focus-visible {
+		outline: 1.5px solid var(--color-accent);
+		outline-offset: 3px;
+	}
+}
+
+@layer components {
+	/* Centered column with faint dashed drafting guides on both sides. */
+	.rail {
+		@apply relative mx-auto w-full max-w-6xl border-x border-dashed border-line;
+	}
+
+	.serif {
+		@apply font-serif font-normal tracking-[-0.05em];
+		line-height: 1.12;
+	}
+
+	.label {
+		@apply text-sm text-dim;
+	}
+
+
+	/* Hairlines that run past a panel's edges, like construction lines on a drawing. */
+	.overshoot {
+		position: relative;
+	}
+
+	/* Diagonal hatching (2px lines every 20px) for the margin strips in Shell. */
+	.hatch {
+		background: repeating-linear-gradient(-45deg, transparent 0 18px, var(--color-line) 18px 20px);
+	}
+	.overshoot::before,
+	.overshoot::after {
+		content: "";
+		position: absolute;
+		left: -3rem;
+		right: -3rem;
+		height: 1px;
+		pointer-events: none;
+		background: linear-gradient(to right, transparent, var(--color-line) 3rem, var(--color-line) calc(100% - 3rem), transparent);
+	}
+	.overshoot::before {
+		top: -1px;
+	}
+	.overshoot::after {
+		bottom: -1px;
+	}
+
+
+	.panel {
+		@apply rounded-2xl border border-line bg-surface;
+	}
+
+
+	.btn {
+		@apply inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-medium select-none;
+		transition:
+			transform 160ms var(--ease-out),
+			background-color 160ms ease,
+			border-color 160ms ease,
+			color 160ms ease;
+	}
+	.btn-primary {
+		@apply bg-fg text-bg;
+	}
+	.btn-sm {
+		@apply h-8 gap-1.5 px-3.5;
+	}
+
+	.icon-btn {
+		@apply grid size-10 place-items-center rounded-full border border-dashed border-line-strong text-muted;
+		transition:
+			transform 160ms var(--ease-out),
+			background-color 160ms ease,
+			color 160ms ease;
+	}
+
+	.btn:active,
+	.icon-btn:active {
+		transform: scale(0.96);
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.btn-primary:hover {
+			@apply bg-accent;
+		}
+		.icon-btn:hover {
+			@apply bg-raised text-fg;
+		}
+	}
+
+	.kbd {
+		@apply inline-flex h-6 min-w-6 items-center justify-center rounded border border-line-strong bg-raised px-1.5 font-mono text-sm whitespace-nowrap text-muted;
+	}
+
+	/* Underline that draws in from the left on hover. */
+	.link,
+	.back-link {
+		background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+		transition:
+			background-size 240ms var(--ease-out),
+			color 160ms ease;
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.link:hover,
+		.back-link:hover {
+			background-size: 100% 1px;
+		}
+	}
+
+	/* The page column: the narrow measure most pages use. */
+	.column,
+	.column-wide {
+		@apply mx-auto w-full max-w-column px-5 pt-16 pb-24 md:pt-24;
+	}
+	/* Posts and notes run a little wider, for code. */
+	.column-wide {
+		max-width: var(--container-column-wide);
+	}
+	/* Small grey heading over a section. */
+	.section-label {
+		@apply text-small text-dim;
+	}
+
+	/* Dashed card: callouts, "think first", and card-links. */
+	.card-dashed,
+	.card-link {
+		border: 1px dashed var(--color-line-strong);
+		border-radius: var(--radius-card);
+	}
+	/* Solid panel: code blocks, the playground, embeds. */
+	.card-solid {
+		border: 1px solid var(--color-line);
+		border-radius: var(--radius-card);
+		background: var(--color-panel);
+	}
+	/* A dashed card that is a link: prev/next, a note's "Open link". */
+	.card-link {
+		@apply block px-5 py-4;
+		transition:
+			background-color 200ms ease,
+			border-color 200ms ease;
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.card-link:hover {
+			border-style: solid;
+			border-color: var(--color-line-hover);
+			background: var(--color-surface);
+		}
+	}
+	/* "← Writing", "← Notes", "Back to top". */
+	.back-link {
+		@apply text-sm text-dim hover:text-fg;
+	}
+
+	/* Company link in prose: small logo, faint underline that firms up on hover. */
+	.co {
+		color: var(--color-fg);
+		white-space: nowrap;
+		text-decoration: underline;
+		text-decoration-color: var(--color-line-strong);
+		text-underline-offset: 4px;
+		transition: text-decoration-color 160ms ease;
+	}
+	.co img {
+		display: inline-block;
+		width: 1em;
+		height: 1em;
+		margin-right: 0.35em;
+		border-radius: 4px;
+		vertical-align: -0.12em;
+		filter: grayscale(1);
+		transition: filter 200ms ease;
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.co:hover {
+			text-decoration-color: currentColor;
+		}
+		.co:hover img {
+			filter: none;
+		}
+	}
+
+	/* Highlighter: sweeps in left to right when it first shows. */
+	mark {
+		color: var(--color-fg);
+		background: linear-gradient(transparent 55%, oklch(100% 0 0 / 13%) 55%) 0 0 / 0% 100% no-repeat;
+		animation: mark 700ms var(--ease-out) 700ms forwards;
+	}
+	html:not(.ready) mark {
+		animation-play-state: paused;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		mark {
+			animation: none;
+			background-size: 100% 100%;
+		}
+	}
+
+
+	/* Staggered entrance. Set --i on each element. */
+	.rise {
+		animation: rise 500ms var(--ease-out) both;
+		animation-delay: calc(var(--i, 0) * 50ms);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.rise {
+			animation-name: fade;
+		}
+	}
+}
+
+@keyframes rise {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+		filter: blur(4px);
+	}
+}
+@keyframes fade {
+	from {
+		opacity: 0;
+	}
+}
+/* Thin overlay scrollbars instead of the browser's grey gutter. */
+::-webkit-scrollbar {
+	width: 10px;
+	height: 10px;
+	background: transparent;
+}
+::-webkit-scrollbar-thumb {
+	background: rgb(127 127 127 / 0.35);
+	border-radius: 999px;
+	border: 3px solid transparent;
+	background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+	background-color: rgb(127 127 127 / 0.55);
+}
+
+/* Entrances wait until the real fonts are in, so nothing paints in a fallback face first. */
+html:not(.ready) .rise {
+	animation-play-state: paused;
+}
+
+/* Page-load bar (Shell). Fast at first, then crawls; it only shows if loading takes a moment. */
+#route-progress {
+	position: fixed;
+	inset: 0 0 auto;
+	z-index: 60;
+	height: 2px;
+	background: var(--color-accent);
+	transform: scaleX(0);
+	transform-origin: left;
+	pointer-events: none;
+}
+#route-progress.active {
+	animation: route-progress 10s var(--ease-out) 100ms both;
+}
+@keyframes route-progress {
+	to {
+		transform: scaleX(0.92);
+	}
+}
+
+/* Lens edges (Shell): four stacked layers per edge, each blurring what's behind a little more
+   (0.5px to 4px) over a shorter band, so the blur ramps up toward the edge with no seam.
+   The top edge shows once you've scrolled past the header and the bottom one hides at the
+   end of the page (Shell's script sets the attributes). They switch on and off instead of
+   sliding: a slide tied to scroll position jumps on iOS whenever the toolbar changes the
+   viewport height, and could leave the top edge over the header. */
+.edge-blur {
+	--dir: to bottom;
+	position: fixed;
+	inset-inline: 0;
+	z-index: 30;
+	height: 5rem;
+	pointer-events: none;
+}
+.edge-blur[data-edge="top"] {
+	top: 0;
+	visibility: hidden;
+}
+html[data-scrolled] .edge-blur[data-edge="top"] {
+	visibility: visible;
+}
+.edge-blur[data-edge="bottom"] {
+	--dir: to top;
+	bottom: 0;
+}
+html[data-at-end] .edge-blur[data-edge="bottom"] {
+	visibility: hidden;
+}
+.edge-blur > div {
+	position: absolute;
+	inset: 0;
+}
+.edge-blur > :nth-child(1) {
+	backdrop-filter: blur(0.5px);
+	mask-image: linear-gradient(var(--dir), black 50%, transparent);
+}
+.edge-blur > :nth-child(2) {
+	backdrop-filter: blur(1px);
+	mask-image: linear-gradient(var(--dir), black 37.5%, transparent 75%);
+}
+.edge-blur > :nth-child(3) {
+	backdrop-filter: blur(2px);
+	mask-image: linear-gradient(var(--dir), black 25%, transparent 50%);
+}
+.edge-blur > :nth-child(4) {
+	backdrop-filter: blur(4px);
+	mask-image: linear-gradient(var(--dir), black 12.5%, transparent 25%);
+}
+
+html:has(dialog[open]) {
+	overflow: hidden;
+}
+
+@keyframes mark {
+	to {
+		background-size: 100% 100%;
+	}
+}

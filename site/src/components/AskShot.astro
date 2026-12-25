@@ -1,0 +1,88 @@
+---
+// Asking about selected lines: the answer opens under them and says what it checked.
+import Line from "./Line.astro";
+---
+
+<div class="n-ui n-win">
+	<div class="n-code-block">
+		<Line n="349"><i class="k">fn</i> <i class="f">is_day</i>(s: &amp;<i class="k">str</i>) -&gt; <i class="k">bool</i> {"{"}</Line>
+		<Line n="350" k="sel" i={2}>s.<i class="f">len</i>() == <i class="f">10</i></Line>
+		<Line n="351" k="sel" i={4}>&amp;&amp; s.<i class="f">bytes</i>().<i class="f">enumerate</i>().<i class="f">all</i>(|(i, b)| {"{"}</Line>
+		<Line n="352" k="sel" i={6}><i class="k">if</i> i == <i class="f">4</i> || i == <i class="f">7</i> {"{"}</Line>
+		<div class="n-card">
+			<div class="n-card-head">
+				<span class="n-key">⌘I</span>
+				<span>What could go wrong here?</span>
+			</div>
+			<div class="relative border-t border-[var(--n-line)] px-3 py-2.5 leading-relaxed">
+				<p class="ask-wait absolute top-2.5 left-3 text-[12px] n-dim">Reading is_day and its callers<span class="ask-dots"></span></p>
+				<div class="ask-answer">
+				<p class="text-[12px] n-dim">Read is_day and its two callers</p>
+				<p class="mt-2">
+					<code class="n-mono n-accent">is_day</code> checks the format, not the date, so <code class="n-mono">2026-13-45</code> passes
+					and GitHub rejects the search later.
+				</p>
+				<p class="mt-2 flex items-center gap-2">
+					<span class="n-btn">Draft a comment</span>
+					<span class="n-btn">Ask more</span>
+				</p>
+				</div>
+			</div>
+		</div>
+		<Line n="353" i={8}>b == <i class="s">b'-'</i></Line>
+	</div>
+</div>
+
+<style>
+	.ask-wait {
+		opacity: 0;
+		animation: ask-wait var(--loop) infinite;
+	}
+	@keyframes ask-wait {
+		0%,
+		6% {
+			opacity: 0;
+		}
+		9%,
+		34% {
+			opacity: 1;
+		}
+		37%,
+		100% {
+			opacity: 0;
+		}
+	}
+	.ask-dots::after {
+		content: "…";
+		animation: ask-dots 1s steps(1) infinite;
+	}
+	@keyframes ask-dots {
+		0% {
+			content: ".";
+		}
+		33% {
+			content: "..";
+		}
+		66% {
+			content: "...";
+		}
+	}
+	.ask-answer {
+		animation: ask-answer var(--loop) var(--ease-out) infinite;
+	}
+	@keyframes ask-answer {
+		0%,
+		36% {
+			opacity: 0;
+			transform: translateY(4px);
+		}
+		42%,
+		94% {
+			opacity: 1;
+			transform: none;
+		}
+		100% {
+			opacity: 0;
+		}
+	}
+</style>

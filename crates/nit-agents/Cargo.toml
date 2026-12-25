@@ -1,0 +1,26 @@
+[package]
+name = "nit-agents"
+description = "The coding agents nit drives and serves: Claude Code, Codex and any that speaks the Agent Client Protocol"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+async-trait.workspace = true
+reqwest.workspace = true
+genai.workspace = true
+futures-util.workspace = true
+rustix.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread"] }
+
+[lints]
+workspace = true

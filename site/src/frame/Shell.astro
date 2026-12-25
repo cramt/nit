@@ -1,0 +1,124 @@
+---
+// nit.sidwebworks.com's page frame: the head, the ⌘K menu (which also lists the docs), the soft
+// edges content scrolls under, and a footer line naming who made it. It began as sidwebworks.com's
+// frame, so the menu still searches that site's writing and lists its pages.
+import "./styles/global.css";
+import { BLOG_URL, BRAND, NAV, RSS_PATH, SITE_URL, SOCIALS } from "./links";
+import { SEARCH } from "./search";
+import CommandPalette, { type PaletteGroup } from "./CommandPalette.astro";
+import Head from "./Head.astro";
+
+export type { PaletteGroup };
+
+interface Props {
+	title?: string;
+	/** This site's name, for page titles. */
+	siteTitle: string;
+	/** Palette groups of the page's own, shown between Navigate and Elsewhere. */
+	groups?: PaletteGroup[];
+	/** The site's SVG icon. */
+	icon?: string;
+}
+
+const { title, siteTitle, groups = [], icon } = Astro.props;
+
+const rss = BLOG_URL + RSS_PATH;
+const palette: PaletteGroup[] = [
+	{ name: "Navigate", items: NAV.map((n) => ({ label: `Go to ${n.label}`, href: n.href, hint: n.href.replace(/^https?:\/\//, "") })) },
+	...groups,
+	{ name: "Elsewhere", items: SOCIALS.map((s) => ({ label: s.label, href: s.href, hint: s.handle })) },
+	{
+		name: "System",
+		items: [
+			{ label: "Copy page URL", action: "copy", hint: "clipboard" },
+			{ label: "RSS feed", href: rss, hint: "xml" },
+		],
+	},
+];
+---
+
+<!doctype html>
+<html lang="en" data-theme="nit">
+	<head>
+		<Head title={title} siteTitle={siteTitle} rss={rss} icon={icon} />
+		<slot name="head" />
+	</head>
+	<body class="relative isolate min-h-svh overflow-x-clip">
+		<div id="route-progress" aria-hidden="true"></div>
+		<slot name="body-start" />
+		<a
+			href="#main"
+			class="sr-only z-50 rounded-full bg-fg px-4 py-2 text-sm text-bg focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
+			>Skip to content</a
+		>
+
+		<!-- Floating menu: opens the command palette, which doubles as navigation. It sits bottom
+		     right, clear of the page's own bar at the top. -->
+		<button
+			type="button"
+			data-palette-open
+			class="icon-btn fixed right-5 bottom-[max(--spacing(5),env(safe-area-inset-bottom))] z-40 size-11 border-solid border-line bg-raised/90 text-fg shadow-[0_8px_24px_-6px_rgb(0_0_0/60%)] backdrop-blur-md"
+			aria-label="Open menu"
+			title="Menu (⌘K)"
+		>
+			<svg viewBox="0 0 16 16" class="size-4" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+				<path d="M3 6h10M3 10h10"></path>
+			</svg>
+		</button>
+
+		<!-- Content softens as it scrolls under the top and bottom edges, like looking through a lens. -->
+		{
+			(["top", "bottom"] as const).map((edge) => (
+				<div class="edge-blur" data-edge={edge} aria-hidden="true">
+					<div />
+					<div />
+					<div />
+					<div />
+				</div>
+			))
+		}
+
+		<main id="main" class="rail">
+			<slot />
+		</main>
+
+		<footer class="rail">
+			<p class="mx-auto max-w-column px-5 pt-16 pb-24 text-center text-small text-dim">
+				Made with love by <a href={`${SITE_URL}/`} class="link text-muted hover:text-fg">{BRAND}</a>
+			</p>
+		</footer>
+
+		<CommandPalette groups={palette} search={SEARCH} />
+		<slot name="body-end" />
+	</body>
+</html>
+
+<script>
+	// The old page stays on screen until the next one arrives, so the bar runs from the
+	// moment a navigation starts (link, ⌘K or the other site) until the new page replaces it.
+	const bar = document.getElementById("route-progress")!;
+	const stop = () => bar.classList.remove("active");
+	if ("navigation" in window) {
+		navigation.addEventListener("navigate", (e) => {
+			if (e.destination.sameDocument || e.downloadRequest !== null || !e.destination.url.startsWith("http")) return;
+			stop();
+			void bar.offsetWidth; // restart the animation
+			bar.classList.add("active");
+		});
+		navigation.addEventListener("navigateerror", stop);
+	}
+	// Coming back with the back button restores this page as it was, bar included.
+	addEventListener("pageshow", (e) => e.persisted && stop());
+
+	// Lens edges (global.css): the top one once the header has scrolled away, the bottom one
+	// until the end of the page.
+	const EDGE = 80;
+	const edges = () => {
+		const root = document.documentElement;
+		root.toggleAttribute("data-scrolled", scrollY > EDGE);
+		root.toggleAttribute("data-at-end", scrollY + innerHeight >= root.scrollHeight - EDGE);
+	};
+	addEventListener("scroll", edges, { passive: true });
+	addEventListener("resize", edges);
+	edges();
+</script>

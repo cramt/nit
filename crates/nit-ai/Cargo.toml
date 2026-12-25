@@ -1,0 +1,38 @@
+[package]
+name = "nit-ai"
+description = "The agent's work for a review: applying comments, co-review, questions, the reading guide, guidelines, and nit's code tools over MCP"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+nit-app.workspace = true
+nit-repo.workspace = true
+nit-providers.workspace = true
+nit-agents.workspace = true
+nit-code.workspace = true
+nit-core.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "fs", "net"] }
+serde.workspace = true
+serde_json.workspace = true
+regex.workspace = true
+globset.workspace = true
+axum.workspace = true
+reqwest.workspace = true
+anyhow.workspace = true
+futures-util.workspace = true
+schemars.workspace = true
+jsonschema.workspace = true
+rmcp.workspace = true
+async-trait.workspace = true
+
+[dev-dependencies]
+# Tests never read your config.toml or your keychain.
+nit-app = { workspace = true, features = ["testing"] }
+nit-lsp.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true

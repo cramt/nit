@@ -1,0 +1,13 @@
+---
+source: nit-core/tests/fixtures.rs
+expression: out
+---
+definitions
+  2:0-2:53 type invoiceStatus @2:13
+  4:0-9:1 table invoice @4:14
+  11:0-11:63 index invoice_companyId_idx @11:14
+  13:0-14:49 view invoices @13:24
+  16:0-17:74 policy Employees can read invoices @16:15
+  19:0-26:2 function get_invoice_total @19:27
+  28:0-30:51 trigger invoice_audit @28:16
+identifiers: 22

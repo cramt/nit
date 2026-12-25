@@ -1,0 +1,20 @@
+---
+source: nit-core/tests/fixtures.rs
+expression: out
+---
+definitions
+  3:0-3:28 constant LIMIT @3:10 exported
+  4:0-4:26 constant NAME @4:7 internal
+  6:0-8:1 class Store @6:11 exported
+  10:0-13:1 class Mode @10:9 exported
+  15:0-17:1 interface Describe @15:10 exported
+  16:4-16:33 method describe @16:7 internal
+  20:4-22:5 method new @20:11 exported
+  24:4-26:5 method get @24:7 internal
+  30:4-32:5 method describe @30:7 internal
+  35:0-35:14 class Id @35:5 internal
+  37:0-41:1 module inner @37:4 internal
+  38:4-40:5 method helper @38:11 exported
+  43:0-47:1 macro twice @43:13 internal
+  49:0-52:1 class Bits @49:6 internal
+identifiers: 51

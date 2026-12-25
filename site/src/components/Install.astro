@@ -1,0 +1,52 @@
+---
+// Pick Homebrew or the install script and copy the command. The tabs switch with CSS alone;
+// name keeps two of these on one page apart.
+import RadioTabs from "./RadioTabs.astro";
+
+interface Props {
+	name: string;
+}
+const { name } = Astro.props;
+
+const INSTALL = [
+	{ value: "brew", label: "Homebrew", command: "brew install sidwebworks/tap/nit" },
+	{ value: "script", label: "Install script", command: "curl -fsSL https://raw.githubusercontent.com/sidwebworks/nit/main/install.sh | sh" },
+];
+---
+
+<div class="install">
+	<RadioTabs name={name} legend="How to install" options={INSTALL.map(({ value, label }) => ({ value, label }))} />
+	{
+		INSTALL.map((i) => (
+			<div data-install={i.value} class="card-solid mt-3 flex items-center gap-2 py-2 pr-2 pl-3 sm:gap-3 sm:pl-4">
+				<code class="min-w-0 flex-1 overflow-x-auto pr-2 font-mono text-[0.75rem] sm:pr-6 whitespace-nowrap text-fg [scrollbar-width:none] sm:text-sm sm:mask-r-from-[calc(100%-2rem)]">
+					<span class="text-dim select-none max-sm:hidden">$ </span>
+					{i.command}
+				</code>
+				<button type="button" class="copy btn btn-sm btn-ghost shrink-0" data-command={i.command}>
+					Copy
+				</button>
+			</div>
+		))
+	}
+</div>
+
+<style>
+	.install [data-install] {
+		display: none;
+	}
+	.install:has(input[value="script"]:checked) [data-install="script"],
+	.install:has(input[value="brew"]:checked) [data-install="brew"] {
+		display: flex;
+	}
+</style>
+
+<script>
+	for (const button of document.querySelectorAll<HTMLButtonElement>(".install button.copy")) {
+		button.addEventListener("click", async () => {
+			await navigator.clipboard.writeText(button.dataset.command ?? "");
+			button.textContent = "Copied";
+			setTimeout(() => (button.textContent = "Copy"), 1400);
+		});
+	}
+</script>

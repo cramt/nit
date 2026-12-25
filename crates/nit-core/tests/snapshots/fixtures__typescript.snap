@@ -1,0 +1,124 @@
+---
+source: nit-core/tests/fixtures.rs
+expression: out
+---
+definitions
+  7:7-9:1 interface Config @7:17
+  10:7-10:33 type Id @10:12
+  11:7-14:1 enum Mode @11:12
+  15:13-15:23 constant LIMIT @15:13
+  16:6-16:19 constant café @16:6
+  16:27-16:46 constant after @16:27
+  18:7-20:1 function resolveToken @18:16
+  22:7-29:1 class Client @22:13
+  25:2-27:3 method get @25:8
+  32:15-32:31 function helper @32:15
+outline
+  7:7-9:1 interface Config @7:17 exported
+  10:7-10:33 type Id @10:12 exported
+  11:7-14:1 enum Mode @11:12 exported
+  15:13-15:23 variable LIMIT @15:13 exported
+  16:6-16:19 variable café @16:6 internal
+  16:27-16:46 variable after @16:27 internal
+  18:7-20:1 function resolveToken @18:16 exported
+  22:7-29:1 class Client @22:13 exported
+  23:2-23:19 field count @23:10
+  24:2-24:39 method constructor @24:2
+  25:2-27:3 method get @25:8
+  28:2-28:48 field of @28:9
+  31:0-33:1 module Inner @31:10 internal
+  35:0-38:2 suite a suite @35:9
+  36:2-36:47 test names "tests" by their string @36:5
+ModuleShape {
+    imports: [
+        Import {
+            local: "fallback",
+            spec: "node:path",
+            imported: "default",
+        },
+        Import {
+            local: "path",
+            spec: "node:path",
+            imported: "*",
+        },
+        Import {
+            local: "read",
+            spec: "node:fs",
+            imported: "readFile",
+        },
+        Import {
+            local: "Stats",
+            spec: "node:fs",
+            imported: "Stats",
+        },
+    ],
+    local_exports: [
+        (
+            "limit",
+            "LIMIT",
+        ),
+    ],
+    reexports: [
+        Reexport {
+            spec: "./all",
+            names: None,
+            namespace: None,
+        },
+        Reexport {
+            spec: "./group",
+            names: Some(
+                [],
+            ),
+            namespace: Some(
+                "group",
+            ),
+        },
+        Reexport {
+            spec: "./named",
+            names: Some(
+                [
+                    (
+                        "b",
+                        "a",
+                    ),
+                    (
+                        "c",
+                        "c",
+                    ),
+                ],
+            ),
+            namespace: None,
+        },
+    ],
+    default_export: Some(
+        DefaultExport {
+            name: Some(
+                "resolveToken",
+            ),
+            line: 41,
+        },
+    ),
+    import_lines: [
+        (
+            1,
+            1,
+        ),
+        (
+            2,
+            2,
+        ),
+        (
+            3,
+            3,
+        ),
+        (
+            4,
+            4,
+        ),
+        (
+            5,
+            5,
+        ),
+    ],
+}
+identifiers: 54

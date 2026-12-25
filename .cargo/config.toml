@@ -1,0 +1,8 @@
+# nit's x86_64 builds are for CPUs from 2013 on (Intel Haswell, AMD Excavator and Zen): the
+# x86-64-v3 level, with AVX2, BMI2 and FMA, where rustc's default is the SSE2 of 2003. The
+# compiler may then use those instructions anywhere, so an older CPU can't run nit: `main` and
+# install.sh say so. Apple Silicon's own default already has all of its vector instructions.
+# Here at the root, not in crates/: cargo reads the config from where it is run, and some tasks
+# run it from here with --manifest-path.
+[target.'cfg(target_arch = "x86_64")']
+rustflags = ["-C", "target-cpu=x86-64-v3"]

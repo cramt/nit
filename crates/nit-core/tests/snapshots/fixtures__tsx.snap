@@ -1,0 +1,48 @@
+---
+source: nit-core/tests/fixtures.rs
+expression: out
+---
+definitions
+  3:0-3:53 type Props @3:5
+  5:7-14:1 function Panel @5:16
+  7:8-7:37 function toggle @7:8
+  16:6-16:58 function Body @16:6
+  18:15-22:1 class Legacy @18:21
+  19:2-21:3 method render @19:2
+outline
+  3:0-3:53 type Props @3:5 internal
+  5:7-14:1 function Panel @5:16 exported
+  16:6-16:58 function Body @16:6 internal
+  18:15-22:1 class Legacy @18:21 exported
+  19:2-21:3 method render @19:2
+ModuleShape {
+    imports: [
+        Import {
+            local: "React",
+            spec: "react",
+            imported: "default",
+        },
+        Import {
+            local: "useState",
+            spec: "react",
+            imported: "useState",
+        },
+    ],
+    local_exports: [],
+    reexports: [],
+    default_export: Some(
+        DefaultExport {
+            name: Some(
+                "Legacy",
+            ),
+            line: 18,
+        },
+    ),
+    import_lines: [
+        (
+            1,
+            1,
+        ),
+    ],
+}
+identifiers: 41

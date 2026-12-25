@@ -1,0 +1,105 @@
+---
+// A big pull request: opened in under a second, with the noise set aside at the bottom.
+const FILES = [
+	["history.rs", "crates/nit-ai/src", 426, 0, "A"],
+	["coreview.rs", "crates/nit-ai/src", 266, 45, "M"],
+	["github.rs", "crates/nit-repo/src", 138, 0, "M"],
+	["agent.rs", "crates/nit/src/server", 71, 6, "M"],
+	["jobService.test.ts", "web/platform", 27, 0, "M"],
+] as const;
+---
+
+<div class="n-ui n-win">
+	<div class="n-bar justify-between">
+		<span class="flex items-center gap-2">
+			<span class="font-medium">10,412 files</span>
+			<span class="n-mono n-add-n">+48,201</span>
+			<span class="n-mono n-del-n">−3,117</span>
+		</span>
+		<span class="big-time n-chip !text-[var(--n-green)]">Opened in 0.8 s</span>
+	</div>
+	<div class="p-1.5">
+		{
+			FILES.map(([name, dir, add, del, status], i) => (
+				<div class="big-file n-row !py-1.5 text-[12.5px]" data-on={i === 1 || undefined} style={`animation-delay:${i * 80}ms`}>
+					<span>{name}</span>
+					<span class="min-w-0 flex-1 truncate text-[11.5px] n-faint">{dir}</span>
+					<span class="n-mono text-[11.5px] n-add-n">+{add}</span>
+					{del > 0 && <span class="n-mono text-[11.5px] n-del-n">−{del}</span>}
+					<span class="n-mono text-[11px] n-faint">{status}</span>
+				</div>
+			))
+		}
+		<p class="px-3 py-1.5 text-[12px] n-faint">and 37 more you'll want to read</p>
+	</div>
+	<div class="big-aside mx-3 mb-3 rounded-[9px] border border-dashed border-[var(--n-line-strong)] px-3 py-2.5">
+		<p class="flex items-center gap-2 text-[12.5px]">
+			<svg viewBox="0 0 16 16" class="size-3.5 n-dim" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 4 4 4-4 4"></path></svg>
+			<span class="font-medium">Set aside</span>
+			<span class="n-dim">10,370 files</span>
+		</p>
+		<p class="mt-1.5 flex flex-wrap gap-1.5 pl-5.5">
+			<span class="n-chip">Cargo.lock</span>
+			<span class="n-chip">10,288 generated</span>
+			<span class="n-chip">81 only formatting</span>
+		</p>
+	</div>
+</div>
+
+<style>
+	.big-file {
+		animation: big-in var(--loop) var(--ease-out) infinite;
+	}
+	@keyframes big-in {
+		0%,
+		3% {
+			opacity: 0;
+			transform: translateY(6px);
+		}
+		10%,
+		94% {
+			opacity: 1;
+			transform: none;
+		}
+		100% {
+			opacity: 0;
+		}
+	}
+	.big-time {
+		animation: big-time var(--loop) var(--ease-out) infinite;
+	}
+	@keyframes big-time {
+		0%,
+		12% {
+			opacity: 0;
+			transform: scale(0.9);
+		}
+		17%,
+		94% {
+			opacity: 1;
+			transform: none;
+		}
+		100% {
+			opacity: 0;
+		}
+	}
+	.big-aside {
+		transform-origin: top;
+		animation: big-aside var(--loop) var(--ease-out) infinite;
+	}
+	@keyframes big-aside {
+		0%,
+		24% {
+			opacity: 0;
+			transform: translateY(-8px);
+		}
+		31%,
+		94% {
+			opacity: 1;
+			transform: none;
+		}
+		100% {
+			opacity: 0;
+		}
+	}
+</style>

@@ -20,10 +20,30 @@ curl -fsSL https://raw.githubusercontent.com/sidwebworks/nit/main/install.sh | s
 
 Then run `nit` in a git repository.
 
+## Build it yourself
+
+You need [mise](https://mise.jdx.dev), which installs the right Rust and Bun:
+
+```sh
+git clone https://github.com/sidwebworks/nit && cd nit
+mise install
+mise install:local -- --pro
+```
+
+That installs nit in `~/.local/bin` with everything in it, the AI features included. The official downloads ask for a licence key for those: that is nit Pro, and it pays for the work on nit.
+
+[CONTRIBUTING.md](CONTRIBUTING.md) says how the code is laid out and how to run the tests.
+
 ## Issues
 
-Report bugs and ask for features in [Issues](https://github.com/sidwebworks/nit/issues/new/choose).
+Report bugs and ask for features in [Issues](https://github.com/sidwebworks/nit/issues). For a security problem, see [SECURITY.md](SECURITY.md).
 
 ## Licence
 
-Free to use, including at work. nit Pro needs a licence key. You may not redistribute or modify nit; the terms are in [LICENSE](LICENSE). Versions up to 1.2.1 are MIT, on the [`prototype`](https://github.com/sidwebworks/nit/tree/prototype) branch.
+Copyright (c) 2026 Sidharth Rathi and nit's contributors.
+
+nit is free software under the [GNU Affero General Public License, version 3](LICENSE). You can use, change and share it. If you give a changed nit to others, or run one for them over a network, share its source under the same licence.
+
+The name nit and its logo aren't part of that: call your version something else.
+
+Versions up to 1.2.1 were MIT, and versions 1.3.0 to 1.19.1 came under nit's own licence. Third-party code in this repository keeps its own licence, in [licences/](licences), and each release comes with those of everything in it, in `THIRD-PARTY-NOTICES.txt`.

@@ -1,0 +1,13 @@
+---
+// One line of code in a mockup: its number and its text. k marks it added, removed or selected;
+// i is its indent in levels of two spaces (the page's HTML is minified, so leading spaces would go).
+interface Props {
+	n?: string | number;
+	k?: "add" | "del" | "sel";
+	i?: number;
+	class?: string;
+}
+const { n = "", k, i = 0, class: cls } = Astro.props;
+---
+
+<div class:list={["n-ln", cls]} data-k={k}><span class="n-no">{n}</span><span style={i ? `padding-left:${i * 2}ch` : undefined}><slot /></span></div>

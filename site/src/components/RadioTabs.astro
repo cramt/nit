@@ -1,0 +1,25 @@
+---
+// Underlined text tabs backed by radio inputs, so pages can switch views with
+// CSS alone (e.g. `:has(input[value="long"]:checked)`).
+interface Props {
+	name: string;
+	legend: string;
+	options: { value: string; label: string; count?: number }[];
+}
+const { name, legend, options } = Astro.props;
+---
+
+<fieldset class="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+	<legend class="sr-only">{legend}</legend>
+	{
+		options.map((o, i) => (
+			<label class="cursor-pointer">
+				<input type="radio" name={name} value={o.value} class="peer sr-only" checked={i === 0} />
+				<span class="text-dim underline-offset-[6px] transition-colors duration-150 peer-checked:text-fg peer-checked:underline peer-focus-visible:outline peer-focus-visible:outline-accent hover:text-fg">
+					{o.label}
+					{o.count !== undefined && <span class="font-mono text-dim"> {o.count}</span>}
+				</span>
+			</label>
+		))
+	}
+</fieldset>

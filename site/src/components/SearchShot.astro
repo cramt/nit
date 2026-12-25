@@ -1,0 +1,93 @@
+---
+// Search across the whole repository, matches shown as code.
+const RESULTS = [
+	{
+		file: "coreview.rs",
+		dir: "crates/nit-ai/src",
+		lines: [
+			[187, "pub const ", "ANGLES", ": [(&str, &str); 3] = ["],
+			[204, "let (id, ask) = ", "ANGLES", "[i];"],
+			[205, "let others: Vec<&str> = ", "ANGLES", ""],
+			[218, "", "ANGLES", "[0].0, others[1]"],
+			[498, "let n = ", "ANGLES", ".len() + usize::from(!rules.is_empty());"],
+			[499, "let mut angles: Vec<String> = (0..", "ANGLES", ".len()).map(|i| angle_block(i, n)).collect();"],
+			[1033, "let most = MAX_ACCOUNT * parts.max(1) * (", "ANGLES", ".len() + 1);"],
+		],
+	},
+] as const;
+---
+
+<div class="n-ui n-win">
+	<div class="flex items-center gap-2.5 border-b border-[var(--n-line)] px-3.5 py-2.5">
+		<svg viewBox="0 0 16 16" class="size-4 n-dim" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="4.5"></circle><path d="m10.5 10.5 3 3"></path></svg>
+		<span class="n-mono text-[13px]"><span class="search-q">ANGLES</span><span class="inline-block h-4 translate-y-[3px] animate-pulse bg-[var(--n-accent)]" style="width:1.5px;margin-left:1px"></span></span>
+		<span class="ml-auto flex items-center gap-1.5">
+			<span class="n-key">Aa</span><span class="n-key">.*</span>
+		</span>
+	</div>
+	<div class="search-res"><p class="px-3.5 pt-2.5 pb-1 text-[12px] n-dim">13 matches in 1 file · the whole repository</p>
+	<div class="pb-2">
+		{
+			RESULTS.map((r) => (
+				<div class="px-1.5 pt-1.5">
+					<p class="flex items-baseline gap-2 px-2 pb-1 text-[12.5px]">
+						<span class="font-medium">{r.file}</span>
+						<span class="truncate text-[11.5px] n-faint">{r.dir}</span>
+					</p>
+					{r.lines.map(([n, before, hit, after]) => (
+						<div class="n-row n-mono !gap-3 !py-[3px] text-[12px]">
+							<span class="w-9 shrink-0 text-right n-faint">{n}</span>
+							<span class="truncate">
+								<span class="n-dim">{before}</span>
+								<span class="rounded-[3px] bg-[rgb(255_199_153/22%)] px-px">{hit}</span>
+								<span class="n-dim">{after}</span>
+							</span>
+						</div>
+					))}
+				</div>
+			))
+		}
+	</div>
+	</div>
+	<div class="n-card-foot"><span class="n-key">⌘⇧F</span>Search<span>↵ Open, the match stays highlighted</span></div>
+</div>
+
+<style>
+	.search-q {
+		display: inline-block;
+		width: 6ch;
+		overflow: hidden;
+		vertical-align: bottom;
+		white-space: nowrap;
+		animation: search-q var(--loop) infinite;
+	}
+	@keyframes search-q {
+		0%,
+		4% {
+			width: 0;
+			animation-timing-function: steps(6, end);
+		}
+		22%,
+		100% {
+			width: 6ch;
+		}
+	}
+	.search-res {
+		animation: search-res var(--loop) var(--ease-out) infinite;
+	}
+	@keyframes search-res {
+		0%,
+		22% {
+			opacity: 0;
+			transform: translateY(4px);
+		}
+		27%,
+		94% {
+			opacity: 1;
+			transform: none;
+		}
+		100% {
+			opacity: 0;
+		}
+	}
+</style>

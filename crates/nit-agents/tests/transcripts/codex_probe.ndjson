@@ -1,0 +1,9 @@
+{"expect_outbound": {"id": 1, "method": "initialize", "params": {"clientInfo": {"name": "nit", "title": "nit", "version": "0.1.0"}}}}
+{"emit_inbound": {"id": 1, "result": {"userAgent": "nit/0.169.0 (Mac OS 26.3.1; arm64) unknown (nit; 0.1.0)", "codexHome": "/home/user/.codex", "platformFamily": "unix", "platformOs": "macos"}}}
+{"expect_outbound": {"method": "initialized"}}
+{"expect_outbound": {"id": 2, "method": "account/read", "params": {"refreshToken": false}}}
+{"emit_inbound": {"method": "account/updated", "params": {"authMode": "chatgpt", "planType": "plus"}, "emittedAtMs": 1794748924000}}
+{"emit_inbound": {"id": 2, "result": {"account": {"type": "chatgpt", "email": "user@example.com", "planType": "plus", "workspaceName": null}, "userId": null, "requiresOpenaiAuth": true, "workspaceRouting": null}}}
+{"expect_outbound": {"id": 3, "method": "model/list", "params": {}}}
+{"emit_inbound": {"id": 3, "result": {"data": [{"id": "gpt-6.1-sol", "model": "gpt-6.1-sol", "displayName": "GPT-6.1-Sol", "description": "Latest workhorse model for coding and everyday work.", "hidden": false, "isDefault": true}, {"id": "gpt-6-astra", "model": "gpt-6-astra", "displayName": "GPT-6-Astra", "description": "Frontier intelligence for the most demanding work.", "hidden": false, "isDefault": false}, {"id": "gpt-6.1-terra", "model": "gpt-6.1-terra", "displayName": "GPT-6.1 Terra", "description": "GPT-6.1 Terra Codex model.", "hidden": false, "isDefault": false}], "nextCursor": null}}}
+{"exit": 0}

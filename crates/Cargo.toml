@@ -1,0 +1,143 @@
+[workspace]
+resolver = "2"
+members = ["nit-core", "nit-agents", "nit-lsp", "nit-providers", "nit-app", "nit-repo", "nit-code", "nit-ai", "nit"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.100"
+license = "AGPL-3.0-only"
+publish = false
+
+[workspace.dependencies]
+nit-core = { path = "nit-core" }
+nit-agents = { path = "nit-agents" }
+nit-lsp = { path = "nit-lsp" }
+nit-app = { path = "nit-app" }
+nit-repo = { path = "nit-repo" }
+nit-code = { path = "nit-code" }
+nit-ai = { path = "nit-ai" }
+nit-providers = { path = "nit-providers" }
+tree-sitter = "0.25"
+tree-sitter-typescript = "0.23.2"
+tree-sitter-javascript = "0.25.0"
+tree-sitter-python = "0.25.0"
+tree-sitter-go = "0.25.0"
+tree-sitter-rust = "0.24"
+tree-sitter-java = "0.23.5"
+tree-sitter-c-sharp = "0.23"
+tree-sitter-ruby = "0.23.1"
+tree-sitter-php = "0.24.2"
+tree-sitter-cpp = "0.23"
+# SQL as PostgreSQL writes it. Shell and CSS are the grammars ast-grep already builds.
+tree-sitter-sequel = "0.3"
+# PostgreSQL's own parser, for whether SQL parses: the grammar above cannot read PL/pgSQL bodies.
+pg_query = "18"
+# The SQL of other databases (MySQL, SQLite, SQL Server and more), for the same question.
+sqlparser = "0.64"
+tree-sitter-bash = "0.25"
+tree-sitter-css = "0.25"
+tree-sitter-zig = "1.1.2"
+# Files read as entries with keys, not as code: a merge keeps both sides' entries.
+tree-sitter-json = "0.24"
+tree-sitter-md = "0.5"
+# For nit's own grammar (gettext catalogs, `nit-core/grammars/po`): its generated C is compiled
+# by `cc` and handed to tree-sitter as the other grammars hand theirs.
+tree-sitter-language = "0.1"
+cc = "1"
+thiserror = "2"
+# The file index and grep nit searches with (the engine behind @ff-labs/fff-bun).
+fff-search = { version = "0.11.0", features = ["definitions"] }
+# The last release on tree-sitter 0.25.
+ast-grep-core = "=0.40.1"
+# Grammars and file-type detection for the 25 languages ast-grep supports (same crates as above).
+ast-grep-language = "=0.40.1"
+rayon = "1"
+# A fast hash for the diff search (already built for fff-search).
+ahash = "0.8"
+imara-diff = "0.2"
+regex = "1"
+globset = "0.4"
+tempfile = "3"
+rustix = { version = "1", features = ["process"] }
+insta = "1"
+tokio = { version = "1", features = ["io-util", "macros", "process", "rt", "sync", "time"] }
+# The binary: server, store, keychain, GitHub.
+axum = { version = "0.8", features = ["ws"] }
+rusqlite = { version = "0.37", features = ["bundled"] }
+reqwest = { version = "0.13", default-features = false, features = ["json", "query", "rustls", "gzip"] }
+# nit's own AI engine talks to model providers through it (nit-agents/src/api/wire.rs, the one
+# file that uses it). MIT OR Apache-2.0. Its TLS is reqwest's, above: no second HTTP client.
+genai = { version = "=0.7.5", default-features = false }
+# vendored: libdbus is built into nit, so Linux needs no system package for the keychain.
+keyring = { version = "3", features = ["apple-native", "linux-native-sync-persistent", "crypto-rust", "vendored"] }
+# What keyring talks to on Linux, to read the secrets Bun.secrets saved under other attributes.
+dbus-secret-service = { version = "4.1", features = ["crypto-rust", "vendored"] }
+toml = "0.9"
+# Writes config.toml in place, keeping your comments and order.
+toml_edit = "0.25"
+# Reading repositories in-process (HEAD, refs, ancestry, merge bases); the git program still does
+# everything that talks to a remote or changes a checkout. MIT OR Apache-2.0; only what is used.
+gix = { version = "0.90", default-features = false, features = ["revision", "sha1", "pack-cache-lru-dynamic"] }
+rust-embed = { version = "8", features = ["include-exclude"] }
+sha1 = "0.10"
+sha2 = "0.10"
+# A patch's fingerprint (xxh3-128, `watch::patch_hash`): the version notify already builds in.
+# BSL-1.0.
+xxhash-rust = { version = "0.8", features = ["xxh3"] }
+# Splitting a patch into its files (`review.rs`): the version regex already builds in.
+memchr = "2"
+# The ids and secrets nit makes (`id.rs`): the version gix and others already build in.
+rand = "0.10"
+crossterm = "0.29"
+anyhow = "1"
+futures-util = "0.3"
+mime_guess = "2"
+# The Unicode root collation, as JavaScript's localeCompare sorts.
+icu_collator = "2"
+# Bounded caches that compute a missing entry once, however many ask for it.
+moka = { version = "0.12", features = ["future"] }
+clap = { version = "4.6", default-features = false, features = ["std", "derive", "error-context"] }
+clap_complete = "4.6"
+# The agents' structured answers: schemas from the Rust types, and the check on what comes back.
+schemars = "1.2"
+jsonschema = { version = "0.61", default-features = false }
+# What nit reads from files' syntax, kept on disk between runs by the text's git blob id.
+redb = "4.6"
+# nit's tools for an agent, served over MCP's streamable HTTP on nit's own server.
+rmcp = { version = "3.10", default-features = false, features = ["server", "transport-streamable-http-server"] }
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+async-trait = "0.1"
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+module_name_repetitions = "allow"
+
+# Speed first, then size. Built for each target's baseline CPU (no target-cpu=native): the same
+# binary has to be fast on an M1, an Intel Mac and a small Linux box. The grammars' parse tables
+# are most of the binary and no setting shrinks them; opt-level "s" saved 2% and cost 13% in
+# speed. A panic unwinds: it ends the one request it happened in, and nit keeps serving the
+# review, as the Bun server did with an error.
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = true
+
+# `mise build`: an optimised nit for trying on this machine, without the whole-program pass that
+# makes a release slow to rebuild. Each change rebuilds in seconds; `mise release` and CI keep
+# the release profile above.
+[profile.local]
+inherits = "release"
+lto = false
+codegen-units = 16
+incremental = true
