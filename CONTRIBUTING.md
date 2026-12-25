@@ -32,8 +32,8 @@ mise install:local   # builds nit and installs it as yours; --pro asks for no li
 | `crates/nit-lsp/` | code questions answered by a project's language server, behind one trait |
 | `crates/nit-providers/` | the forge pull requests live on, behind one trait |
 | `web/` | the page. `base/` and `platform/` hold state, services and server calls, `ui/` the shared pieces, and each other folder is one part of the page. `scripts/layers.ts` checks which may import which |
-| `web/docs/pages/` | the docs: edit them here, and `site/` is built from them |
-| `site/` | nit.sidwebworks.com |
+| `web/docs/pages/` | the docs: edit them here, and `docs/site/` is built from them |
+| `docs/site/` | nit.sidwebworks.com |
 | `e2e/` | the browser tests |
 
 ## Pull requests

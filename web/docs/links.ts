@@ -1,7 +1,7 @@
 import type { DocsPageId } from "./toc";
 
 /**
- * nit's docs are on its website, under /docs/: site/, built from pages/
+ * nit's docs are on its website, under /docs/: docs/site/, built from pages/
  * here by scripts/docs.ts. nit opens them in the browser at the page for what you are doing.
  */
 export const DOCS_URL = "https://nit.sidwebworks.com/docs";

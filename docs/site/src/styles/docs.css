@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
-/* nit's docs in nit's Night Owl, the colours of the nit page on sidwebworks.com
-   (apps/site/src/components/nit/nit.css): a deep navy page, Inter, a periwinkle accent. */
+/* nit's docs in nit's Night Owl, the colours of the home page (../components/nit.css): a deep
+   navy page, Inter, a periwinkle accent. */
 @theme {
 	--color-bg: #010c16;
 	--color-side: #020f1b;

@@ -38,7 +38,7 @@ depends = ["install"]
 run = "bunx --bun vite"
 
 [tasks.docs]
-description = "Write the docs pages into site/src/content/pages, where nit.sidwebworks.com/docs is built from (site/ builds run it themselves): mise docs -- [folder]"
+description = "Write the docs pages into docs/site/src/content/pages, where nit.sidwebworks.com/docs is built from (docs/site/ builds run it themselves): mise docs -- [folder]"
 depends = ["install"]
 run = "bun scripts/docs.ts"
 
@@ -138,16 +138,16 @@ description = "Time opening a review of 40 to 100,000 changed files on generated
 run = "bun scripts/bench-review.ts"
 
 [tasks."site:dev"]
-description = "nit.sidwebworks.com (site/): its page and docs, with hot reload"
-dir = "site"
+description = "nit.sidwebworks.com (docs/site/): its page and docs, with hot reload"
+dir = "docs/site"
 run = ["bun install --frozen-lockfile", "bun run dev"]
 
 [tasks."site:build"]
-description = "Build nit.sidwebworks.com (site/) into site/dist"
-dir = "site"
+description = "Build nit.sidwebworks.com (docs/site/) into docs/site/dist"
+dir = "docs/site"
 run = ["bun install --frozen-lockfile", "bun run build"]
 
 [tasks."site:deploy"]
 description = "Build nit.sidwebworks.com and put it live on Cloudflare"
-dir = "site"
+dir = "docs/site"
 run = ["bun install --frozen-lockfile", "bun run deploy"]

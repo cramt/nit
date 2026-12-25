@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "docs": "bun ../scripts/docs.ts",
+    "docs": "bun ../../scripts/docs.ts",
     "dev": "bun run docs && astro dev",
     "build": "bun run docs && astro build",
     "preview": "astro preview",

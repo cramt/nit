@@ -1,8 +1,8 @@
 // nit's docs, for the website: each page in web/docs/pages/, in web/docs/toc.ts's order, with its
-// keys drawn as a Mac shows them and its links pointing at the site's addresses. site/ builds
+// keys drawn as a Mac shows them and its links pointing at the site's addresses. docs/site/ builds
 // nit.sidwebworks.com from what this writes, and runs it before each build; the pages themselves
 // are edited here, beside the actions their keys come from.
-//   bun scripts/docs.ts [folder]   write them, by default into site/src/content/pages
+//   bun scripts/docs.ts [folder]   write them, by default into docs/site/src/content/pages
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { defaultKeys, forSite, parsePage } from "../web/docs/model";
@@ -10,7 +10,7 @@ import { TOC } from "../web/docs/toc";
 import { keyLabelFor } from "../web/ui/keys";
 
 const root = join(import.meta.dir, "..");
-const out = resolve(root, process.argv[2] ?? "site/src/content/pages");
+const out = resolve(root, process.argv[2] ?? "docs/site/src/content/pages");
 // Marks a file this script wrote, so it only ever removes its own.
 const MARK = "<!-- Written by nit's scripts/docs.ts from web/docs/pages/";
 
