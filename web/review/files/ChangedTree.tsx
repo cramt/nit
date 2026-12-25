@@ -13,7 +13,7 @@ import type { ServiceAccessor } from "../../platform/instantiation";
 import { stats } from "../../platform/lines";
 import { INavigationService } from "../../platform/navigationService";
 import { INotificationService } from "../../platform/notificationService";
-import { mergeQuery, proposalsKey, queryClient, ratingQuery, useMergeCheck, useRating } from "../../platform/query";
+import { mergeCheck, proposalsKey, queryClient, ratingQuery, useMergeCheck, useRating } from "../../platform/query";
 import { currentFileOf, IReviewService } from "../../platform/reviewService";
 import { getState, setState, useStore } from "../../platform/state";
 import { useService, useServices } from "../../platform/useService";
@@ -60,7 +60,7 @@ function decoration({ item }: { item: { path: string; kind: string } }): FileTre
   const drafts = here.filter((d) => !d.proposal).length;
   // The co-review's findings that still wait for your answer, apart from your own comments.
   const findings = here.filter(isWaiting).length;
-  const merge = queryClient.getQueryData(mergeQuery(s.rev).queryKey);
+  const merge = mergeCheck(s);
   const conflict = merge?.conflicts?.some((c) => c.path === item.path);
   // What the rating found here: places outside the change it reaches, code no test uses, a
   // migration dated too early. Orange, like the rating's risk row.

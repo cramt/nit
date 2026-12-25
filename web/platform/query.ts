@@ -4,7 +4,7 @@ import { useEffect, useMemo } from "react";
 import { runWhenIdle } from "../base/async";
 import { type At, api } from "./api";
 import { idbStorage } from "./idb";
-import { useStore } from "./state";
+import { type State, useStore } from "./state";
 import type { Draft, ImpactSymbol, Symbol as Sym } from "./types";
 
 /**
@@ -269,16 +269,24 @@ export function useRating() {
 }
 
 /**
- * What merging the base in would do; undefined until it is known, and for a pull request that was
- * merged or closed: it won't take the base in.
+ * Whether the base may still be merged in: not for a pull request that was merged or closed. Not
+ * before nit has heard of the pull request either: a warning that then goes away is worse than a
+ * late one.
  */
+const takesBase = ({ github }: Pick<State, "github">) =>
+  !!github && (github.status !== "ready" || github.pr.state === "OPEN");
+
+/** What merging the base in would do; undefined until it is known, and when it won't be merged in. */
 export function useMergeCheck() {
   const rev = useStore((s) => s.rev);
-  // Not before nit has heard of the pull request either: a warning that then goes away is worse than a late one.
-  const moot = useStore((s) => !s.github || (s.github.status === "ready" && s.github.pr.state !== "OPEN"));
+  const takes = useStore(takesBase);
   const merge = useQuery(mergeQuery(rev)).data ?? undefined;
-  return moot ? undefined : merge;
+  return takes ? merge : undefined;
 }
+
+/** The same as `useMergeCheck`, for the file list's marks, which read the store when drawn. */
+export const mergeCheck = (s: Pick<State, "github" | "rev">) =>
+  takesBase(s) ? (queryClient.getQueryData(mergeQuery(s.rev).queryKey) ?? undefined) : undefined;
 
 /** The declarations of `path` that lines outside the change still use, by name. */
 export function useImpact(path: string | undefined): Map<string, ImpactSymbol> | undefined {

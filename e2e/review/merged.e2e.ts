@@ -41,6 +41,11 @@ test("A merged pull request says so, and doesn't warn about merging main into it
   await expect(screen.getByRole("button", { name: "Pull request #7, merged" })).toBeVisible();
   expect(await conflicts(browser)).toBe(1);
   await expect(screen.getByRole("button", warning)).toBeHidden();
+  // The file's row is drawn again, now that the conflict is known.
+  await browser.keyboard.press("v");
+  await expect(browser.locator('[title^="Viewed"]')).toBeVisible();
+  await browser.keyboard.press("v");
+  await expect(browser.locator('[title^="Viewed"]')).toBeHidden();
   await expect(browser.locator(marked)).toBeHidden();
 });
 
