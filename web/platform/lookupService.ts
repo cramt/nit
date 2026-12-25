@@ -186,7 +186,7 @@ export class LookupService implements ILookupService {
             status: "loading",
           },
         });
-        const r = await this._api.references(name);
+        const r = await this._api.references(name, { ...at, col: col ?? undefined });
         show({ peek: { ...base, kind: "references", ...r, status: "ready" } });
       }
     } catch (error) {

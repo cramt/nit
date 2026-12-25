@@ -131,6 +131,54 @@ fn keys_and_language_servers_are_checked() {
 }
 
 #[test]
+fn a_server_you_declare_can_be_turned_on_and_half_of_one_says_what_is_missing() {
+    let text = "[repo.\"github.com/a/b\"]\nlanguage-servers = [\"nix\", \"rust\"]\n\n[language-servers.nix]\ncommand = [\"nixd\"]\nextensions = { nix = \"nix\" }\n\n[language-servers.nix.initialization-options]\nnested = { on = true }\n";
+    let ok = read(text, &Loaded::default());
+    assert!(ok.problems.is_empty(), "{:?}", ok.problems);
+    assert_eq!(
+        ok.config.repo["github.com/a/b"].language_servers,
+        ["nix", "rust"]
+    );
+    let yours = ok.config.declared_servers();
+    assert_eq!(
+        yours.iter().map(nit_lsp::Declared::id).collect::<Vec<_>>(),
+        ["nix"]
+    );
+    assert_eq!(
+        ok.config.language_servers["nix"].initialization_options["nested"]["on"],
+        true
+    );
+    let back = read(&toml::to_string(&ok.config).unwrap(), &Loaded::default());
+    assert_eq!(back.config, ok.config);
+
+    let half = read(
+        "[language-servers.nix]\ncommand = [\"nixd\"]\n\n[repo.x]\nlanguage-servers = [\"nix\"]\n",
+        &Loaded::default(),
+    );
+    assert_eq!(half.config.declared_servers(), []);
+    let keys: Vec<&str> = half.problems.iter().map(|p| p.key.as_str()).collect();
+    assert_eq!(keys, ["repo.x.language-servers", "language-servers.nix"]);
+    assert_eq!(half.problems[1].line, Some(1));
+    assert!(half.problems[1].message.contains("needs the extensions"));
+}
+
+#[test]
+fn turning_a_declared_server_on_keeps_its_table() {
+    let dir = tempfile::tempdir().unwrap();
+    let (st, f) = (store(dir.path()), file(dir.path()));
+    let mine =
+        "[language-servers.nix] # mine\ncommand = [\"nixd\"]\nextensions = { nix = \"nix\" }\n";
+    std::fs::write(f.path(), mine).unwrap();
+    let key = "repo.\"github.com/a/b\".language-servers";
+    f.set(&st, key, &json!(["nix"])).unwrap();
+    assert!(text(&f).contains(mine), "{}", text(&f));
+    assert_eq!(
+        f.get().config.repo["github.com/a/b"].language_servers,
+        ["nix"]
+    );
+}
+
+#[test]
 fn nit_writes_only_what_differs_and_keeps_your_comments() {
     let dir = tempfile::tempdir().unwrap();
     let (st, f) = (store(dir.path()), file(dir.path()));

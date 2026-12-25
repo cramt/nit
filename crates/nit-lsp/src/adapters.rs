@@ -700,7 +700,7 @@ fn native_typescript(root: &Path) -> Option<PathBuf> {
     .find(|exe| exe.is_file())
 }
 
-fn on_path(name: &str) -> Option<PathBuf> {
+pub(super) fn on_path(name: &str) -> Option<PathBuf> {
     std::env::var_os("PATH")?
         .to_str()?
         .split(':')

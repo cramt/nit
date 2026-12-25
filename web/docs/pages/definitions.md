@@ -35,6 +35,20 @@ For types on hover, implementations and callers, turn on a language server you a
 Supported means every case in nit's conformance suite passes: definitions through imports, renamed imports and re-exports, locals that shadow them, methods, what a file exports, and calls reformatted across lines. A language server, once on, answers instead, and also gives types on hover, type definitions, implementations and callers.
 <!-- /languages -->
 
+## Another language server
+
+Any other language server that speaks LSP over stdin and stdout works too. Add it to `~/.config/nit/config.toml` under a name you choose:
+
+```toml
+[language-servers.nix]
+command = ["nixd"]
+extensions = { nix = "nix" }
+```
+
+`command` is a program on your `PATH`, or its full path, and its arguments. `extensions` gives each file extension its LSP language id. `name` is what nit calls the server, and `[language-servers.nix.initialization-options]` is sent to it as it starts.
+
+Open the review again after `nit stop`, then turn the server on like any other. In a language nit doesn't read itself, only the server answers. nit can't tell what a server you add runs, so an agent never starts one: you turn it on. A repository can't add one, whatever its `.nit.toml` says.
+
 ## Dependencies
 
 ⌘-click a package's name in an import to see what it is. nit asks its registry (npm, crates.io, Go's module proxy or PyPI) by name.

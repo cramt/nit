@@ -809,8 +809,8 @@ async fn status_reports_without_starting_a_server() {
     let server = Lsp::with_connect(adapter(), &root, connect);
     let status = server.status().await;
     assert_eq!(status.phase, Phase::Idle);
-    assert_eq!((status.id, status.name), ("typescript", "TypeScript"));
-    assert!(status.extensions.contains(&"tsx"));
+    assert_eq!((&*status.id, &*status.name), ("typescript", "TypeScript"));
+    assert!(status.extensions.iter().any(|e| e == "tsx"));
     assert_eq!(
         started.load(Ordering::SeqCst),
         0,

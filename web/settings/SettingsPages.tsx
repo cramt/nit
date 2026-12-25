@@ -1382,7 +1382,7 @@ export function Mcp() {
             configKey="ai.start-language-servers"
             label="Start a language server"
             doc="So callers, types and the blast radius are exact."
-            more="When the agent asks about a file, nit starts the language server installed for it, for that review. Never one that runs the branch's build files (Rust, Ruby, C#, Zig): turn those on in Languages."
+            more="When the agent asks about a file, nit starts the language server installed for it, for that review. Never one that runs the branch's build files (Rust, Ruby, C#, Zig) or one you added in config.toml: turn those on in Languages."
             find="lsp language server exact callers types typescript go python automatic"
           />
           <AgentSwitch

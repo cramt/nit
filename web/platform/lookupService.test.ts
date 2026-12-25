@@ -135,3 +135,16 @@ test("a lookup starts from the cursor in the open file, or the line of a file ou
   store.set({ cursor: { side: "additions", line: 4 }, files: [] });
   expect(hasLookupLine(store.get())).toBe(false);
 });
+
+test("references say where the name was asked about, for a file only a language server reads", async () => {
+  const asked: unknown[] = [];
+  const { lookups } = setUp({
+    identifiers: async () => [{ name: "mkOption", col: 6 }],
+    references: async (...args) => {
+      asked.push(args);
+      return { name: "mkOption", changed: [], untouched: [], text: [], truncated: false };
+    },
+  });
+  await lookups.lookUp("references", { col: 8 });
+  expect(asked).toEqual([["mkOption", { path: "a.ts", side: "additions", line: 4, col: 6 }]]);
+});

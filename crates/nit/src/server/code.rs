@@ -89,7 +89,7 @@ pub(super) async fn impact(State(s): State<Shared>) -> ApiResult {
                 // Started in the background: asking it now would wait for it to load the
                 // project (18s for TypeScript on a large one).
                 Some(Phase::Idle) => {
-                    if lock(started).insert(server.id()) {
+                    if lock(started).insert(server.id().to_owned()) {
                         let _ = server.start(std::time::Duration::ZERO).await;
                     }
                     Answer::NotReady
@@ -132,8 +132,48 @@ fn position(s: &AppState, query: &HashMap<String, String>) -> Option<(String, Si
     s.valid_path(path).then(|| (path.to_owned(), side, line))
 }
 
+/// Whether only a language server reads `path`: nit has no grammar for it, and a server that
+/// serves it is on. Names are then the line's words, and there is no reading of nit's own to
+/// fall back to.
+fn only_server_reads(s: &AppState, path: &str) -> bool {
+    nit_core::Lang::from_path(path).is_none() && s.server_for(path).is_some()
+}
+
+async fn identifier_at(
+    s: &AppState,
+    path: &str,
+    side: Side,
+    line: u32,
+    col: u32,
+) -> Option<String> {
+    if !only_server_reads(s, path) {
+        return s.nav.identifier_at(path, side, line, col).await;
+    }
+    let words = s.nav.words(path, side, line).await;
+    let on = |(name, at): &(String, u32)| {
+        let len = u32::try_from(name.encode_utf16().count()).unwrap_or(0);
+        (*at..at + len).contains(&col)
+    };
+    words.into_iter().find(on).map(|(name, _)| name)
+}
+
+async fn column_of(s: &AppState, path: &str, side: Side, line: u32, name: &str) -> Option<u32> {
+    if !only_server_reads(s, path) {
+        return s.nav.column_of(path, side, line, name).await;
+    }
+    let words = s.nav.words(path, side, line).await;
+    words.into_iter().find(|(n, _)| n == name).map(|(_, at)| at)
+}
+
 pub(super) async fn identifiers(State(s): State<Shared>, Query(query): Q) -> ApiResult {
     let (path, side, line) = position(&s, &query).ok_or_else(|| fail(400, "invalid position"))?;
+    if only_server_reads(&s, &path) {
+        let words = s.nav.words(&path, side, line).await;
+        let words = words
+            .into_iter()
+            .map(|(name, col)| json!({"name": name, "col": col}));
+        return ok(words.collect::<Vec<_>>());
+    }
     ok(s.nav.identifiers(&path, side, line).await)
 }
 
@@ -144,7 +184,7 @@ pub(super) async fn definition(State(s): State<Shared>, Query(query): Q) -> ApiR
     let name = match query.get("name") {
         Some(name) => Some(name.clone()),
         None => match col {
-            Some(col) => s.nav.identifier_at(&path, side, line, col).await,
+            Some(col) => identifier_at(&s, &path, side, line, col).await,
             None => None,
         },
     };
@@ -160,6 +200,8 @@ pub(super) async fn definition(State(s): State<Shared>, Query(query): Q) -> ApiR
         s.nav.new_side_of(&name, &path, line, &text).await
     {
         (now, Side::Additions, now_line, Some(now_col))
+    } else if only_server_reads(&s, &path) {
+        return ok(json!({"name": name, "results": [], "source": "tree-sitter"}));
     } else {
         let results = labelled(
             s.nav.base_definition(&name, &path, line, &text).await,
@@ -172,7 +214,7 @@ pub(super) async fn definition(State(s): State<Shared>, Query(query): Q) -> ApiR
     if let Some(server) = server {
         let col = match col {
             Some(col) => Some(col),
-            None => s.nav.column_of(&path, side, line, &name).await,
+            None => column_of(&s, &path, side, line, &name).await,
         };
         if let Some(col) = col {
             let answer =
@@ -190,6 +232,10 @@ pub(super) async fn definition(State(s): State<Shared>, Query(query): Q) -> ApiR
                 return ok(json!({"name": name, "results": results, "source": "lsp"}));
             }
         }
+    }
+    // A name another language happens to declare is no answer for this file.
+    if only_server_reads(&s, &path) {
+        return ok(json!({"name": name, "results": [], "source": "tree-sitter"}));
     }
     let results = labelled(
         s.nav.definition(&name, &path, side, line, &text).await,
@@ -371,9 +417,7 @@ async fn on_new_side(s: &AppState, path: &str, side: Side, line: u32, col: u32) 
     if side == Side::Additions {
         return Moved::Here;
     }
-    let Some(name) = s
-        .nav
-        .identifier_at(path, side, line, col)
+    let Some(name) = identifier_at(s, path, side, line, col)
         .await
         .filter(|n| valid_name(n))
     else {
@@ -389,6 +433,9 @@ async fn on_new_side(s: &AppState, path: &str, side: Side, line: u32, col: u32) 
 /// A hover on a name a change took away: its declaration as the base had it, read by nit, and a
 /// line saying the branch no longer has it (or, for a declaration still there, where it is).
 async fn removed_hover(s: &AppState, name: &str, path: &str, line: u32) -> Option<String> {
+    if only_server_reads(s, path) {
+        return None;
+    }
     let text = s.patch(false).await;
     let found = s.nav.base_definition(name, path, line, &text).await;
     let [only] = found.as_array()?.as_slice() else {
@@ -558,7 +605,7 @@ pub async fn intel(
 ) -> Result<Value, String> {
     if !query.contains_key("col") {
         if let (Some((path, side, line)), Some(name)) = (position(s, &query), query.get("name")) {
-            let col = s.nav.column_of(&path, side, line, name).await;
+            let col = column_of(s, &path, side, line, name).await;
             let col = col.ok_or_else(|| format!("{name} isn't on line {line} of {path}"))?;
             query.insert("col".into(), col.to_string());
         }
@@ -668,12 +715,38 @@ pub(super) async fn structural(State(s): State<Shared>, Query(query): Q) -> ApiR
     }
 }
 
+/// The uses of `name` where the page asked about it, in a file only a language server reads:
+/// nit finds no declaration there to ask about instead.
+async fn references_here(
+    s: &AppState,
+    query: &HashMap<String, String>,
+    name: &str,
+    diff: &str,
+) -> Option<Value> {
+    let (path, side, line) = position(s, query)?;
+    if side != Side::Additions || !only_server_reads(s, &path) {
+        return None;
+    }
+    let server = s.server_for(&path)?;
+    let col = match q(query, "col").parse().ok() {
+        Some(col) => col,
+        None => column_of(s, &path, side, line, name).await?,
+    };
+    let answer = nit_lsp::code_intel::CodeIntel::references(&**server, &path, line, col).await;
+    let places = exact(answer, "References")?;
+    let results = labelled(s.nav.locations(&places, diff, false).await, "lsp");
+    Some(server_references(name, results))
+}
+
 pub(super) async fn references(State(s): State<Shared>, Query(query): Q) -> ApiResult {
     let name = q(&query, "name");
     if !valid_name(name) {
         return Err(fail(400, "invalid name"));
     }
     let patch = s.patch(false).await;
+    if let Some(found) = references_here(&s, &query, name, &patch).await {
+        return ok(found);
+    }
     // The page names the identifier, not where it is: the language server is asked at its one
     // declaration, when nit's own engine finds exactly one in a file the server serves.
     // With no server on for the repository there is nobody to ask, and nothing to look for.

@@ -144,6 +144,8 @@ pub struct Config {
     /// Your keys for the page's actions, by action id, in nit's notation: "c", "C" for ⇧C,
     /// "Mod+j" (⌘ on a Mac, Ctrl elsewhere), "g d" for one key after another.
     pub keys: BTreeMap<String, Vec<String>>,
+    /// Language servers of your own, by an id you choose, for languages nit has none for.
+    pub language_servers: BTreeMap<String, LanguageServer>,
     /// Per repository, by its origin (host/owner/name) or, without one, its path.
     pub repo: BTreeMap<String, Repo>,
 }
@@ -446,6 +448,44 @@ pub struct Repo {
     pub language_servers: Vec<String>,
 }
 
+/// A language server nit doesn't know. Like nit's own, it answers once you turn it on for a
+/// repository. Only your config.toml can declare one, never a repository's files.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "kebab-case", default)]
+pub struct LanguageServer {
+    /// What nit calls it; empty is its id.
+    pub name: String,
+    /// The program, by name on your PATH or by its full path, then its arguments:
+    /// `["elixir-ls", "--stdio"]`.
+    pub command: Vec<String>,
+    /// The file extensions it serves, without the dot, each with its LSP language id:
+    /// `{ ex = "elixir", heex = "phoenix-heex" }`.
+    pub extensions: BTreeMap<String, String>,
+    /// What the server is sent as `initializationOptions` when it starts.
+    pub initialization_options: Map<String, Value>,
+}
+
+impl Config {
+    /// The language servers you declared, without those `read` reports as wrong.
+    #[must_use]
+    pub fn declared_servers(&self) -> Vec<nit_lsp::Declared> {
+        let declared = self.language_servers.iter();
+        declared.filter_map(|(id, s)| s.declared(id).ok()).collect()
+    }
+}
+
+impl LanguageServer {
+    fn declared(&self, id: &str) -> Result<nit_lsp::Declared, String> {
+        nit_lsp::Declared::new(
+            id,
+            &self.name,
+            &self.command,
+            &self.extensions,
+            &self.initialization_options,
+        )
+    }
+}
+
 // ---------- the schema
 
 /// The JSON schema of config.toml, subschemas inline so a key's rules sit under its path.
@@ -476,9 +516,11 @@ fn schema_at<'a>(mut node: &'a Value, path: &[String]) -> Option<&'a Value> {
     Some(node)
 }
 
-/// Whether the schema node is a table of further keys, not a value.
+/// Whether the schema node is a table of further keys, not a value. A table that takes anything
+/// (a server's `initialization-options`) is one value.
 fn is_table(node: &Value) -> bool {
     node.get("type") == Some(&json!("object"))
+        && node.get("additionalProperties") != Some(&json!(true))
 }
 
 /// Every key the schema defines, in its order; maps (`keys`, `repo`) aren't expanded.
@@ -642,7 +684,7 @@ fn is_key(k: &str) -> bool {
 }
 
 /// What the schema can't say: action ids, key notation, language server ids.
-fn extra(path: &[String], value: &Value) -> Result<(), String> {
+fn extra(path: &[String], value: &Value, config: &Config) -> Result<(), String> {
     match path {
         [keys, action] if keys == "keys" => {
             if !ACTIONS.is_empty() && !ACTIONS.contains(action.as_str()) {
@@ -664,7 +706,12 @@ fn extra(path: &[String], value: &Value) -> Result<(), String> {
             Ok(())
         }
         [repo, _, servers] if repo == "repo" && servers == "language-servers" => {
-            let known: Vec<&str> = nit_lsp::adapters().iter().map(|a| a.id).collect();
+            let yours = config.declared_servers();
+            let known: Vec<&str> = nit_lsp::adapters()
+                .iter()
+                .map(|a| a.id)
+                .chain(yours.iter().map(nit_lsp::Declared::id))
+                .collect();
             for id in value.as_array().into_iter().flatten() {
                 let id = id.as_str().unwrap_or_default();
                 if !known.contains(&id) {
@@ -693,8 +740,8 @@ fn accept(base: &Value, path: &[String], value: &Value) -> Result<Value, String>
             return Err(e.to_string());
         }
     }
-    extra(path, value)?;
-    serde_json::from_value::<Config>(candidate.clone()).map_err(|e| e.to_string())?;
+    let config = serde_json::from_value(candidate.clone()).map_err(|e| e.to_string())?;
+    extra(path, value, &config)?;
     Ok(candidate)
 }
 
@@ -791,6 +838,8 @@ pub fn read(text: &str, last: &Loaded) -> Loaded {
     let file: Value = toml::from_str(text).unwrap_or_else(|_| json!({}));
     let (mut found, mut unknown) = (Vec::new(), Vec::new());
     leaves(schema(), &file, &mut Vec::new(), &mut found, &mut unknown);
+    // Your servers first, wherever the file has them: a repository turns them on by id.
+    found.sort_by_key(|(path, _)| path[0] != "language-servers");
     let last_json = serde_json::to_value(&last.config).unwrap_or_default();
     let mut config = serde_json::to_value(Config::default()).unwrap_or_default();
     let mut problems = Vec::new();
@@ -819,8 +868,20 @@ pub fn read(text: &str, last: &Loaded) -> Loaded {
             message: "nit has no such setting".into(),
         });
     }
+    let config: Config = serde_json::from_value(config).unwrap_or_else(|_| last.config.clone());
+    // Each key can be right and the server still be half of one.
+    for (id, server) in &config.language_servers {
+        if let Err(message) = server.declared(id) {
+            let path = ["language-servers".to_owned(), id.clone()];
+            problems.push(Problem {
+                key: dotted(&path),
+                line: key_line(&doc, text, &path),
+                message,
+            });
+        }
+    }
     Loaded {
-        config: serde_json::from_value(config).unwrap_or_else(|_| last.config.clone()),
+        config,
         problems,
         present,
         broken: false,

@@ -84,7 +84,7 @@ pub(super) async fn intel_status(State(s): State<Shared>, Query(query): Q) -> Ap
         let usable =
             (enabled || agent) && !matches!(lsp.phase, Phase::NotInstalled | Phase::Off(_));
         if answering.is_none() && usable && !path.is_empty() && server.serves(path) {
-            answering = Some(lsp.id);
+            answering = Some(lsp.id.clone());
         }
         let program = lsp
             .program
@@ -110,7 +110,8 @@ pub(super) async fn intel_status(State(s): State<Shared>, Query(query): Q) -> Ap
     }
     providers.push(own_reading());
     let file = (!path.is_empty()).then(|| {
-        let provider = answering.or_else(|| nit_core::Lang::from_path(path).map(|_| "tree-sitter"));
+        let provider =
+            answering.or_else(|| nit_core::Lang::from_path(path).map(|_| "tree-sitter".to_owned()));
         json!({"path": path, "provider": provider})
     });
     ok(json!({"providers": providers, "file": file}))
@@ -138,14 +139,14 @@ pub fn own_reading() -> Value {
 /// or the change's files): one that is installed, off for the repository and runs nothing of the
 /// branch (no `caution`, no program inside the checkout at `root`) is started for this review
 /// when `auto` allows, and kept in `mine`; it is never turned on in the reviewer's config (`on`).
-/// One that would run the branch's build files is never started this way. Gives a line for each
+/// One that would run the branch's build files, or that you declared, is never started this way. Gives a line for each
 /// server the answer comes without: still loading, or off and why.
 pub(super) async fn for_agent(
     servers: &[Arc<nit_lsp::Lsp>],
     root: &Path,
     paths: &[String],
     on: &[String],
-    mine: &Mutex<BTreeSet<&'static str>>,
+    mine: &Mutex<BTreeSet<String>>,
     auto: bool,
 ) -> Vec<String> {
     use nit_lsp::Phase;
@@ -185,7 +186,7 @@ pub(super) async fn for_agent(
                 notes.push(format!("{off} Turn it on in Settings → Languages, or let agents start it in Settings → MCP, for exact answers."));
                 continue;
             }
-            lock(mine).insert(id);
+            lock(mine).insert(id.to_owned());
             // The start runs on in the background; the question doesn't wait for it.
             let _ = server.start(Duration::ZERO).await;
         }

@@ -494,10 +494,11 @@ export const api = {
     ),
   /** Installs the checkout's own packages (no install scripts) and restarts the TypeScript server. */
   installPackages: () => call<{ installed: boolean }>("POST", "/api/packages/install"),
-  references: (name: string) =>
+  /** `at`: where the name was asked about, for a file only a language server reads. */
+  references: (name: string, at?: At & { col?: number }) =>
     asked(
       ask<{ name: string; changed: Location[]; untouched: Location[]; text: Location[]; truncated: boolean }>(
-        `/api/references?${q({ name })}`,
+        `/api/references?${q({ name, ...at })}`,
       ),
     ),
   /** `all`: every server nit has, not only this repository's languages (Settings). */

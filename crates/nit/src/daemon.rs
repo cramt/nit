@@ -246,7 +246,7 @@ pub struct Daemon {
     /// A review opens once however many ask for it at the same time; other reviews don't wait.
     opening: Mutex<HashMap<String, Arc<tokio::sync::Mutex<()>>>>,
     /// The language server per checkout, shared by its reviews while any is open.
-    intel: Mutex<HashMap<(PathBuf, &'static str), Weak<nit_lsp::Lsp>>>,
+    intel: Mutex<HashMap<(PathBuf, String), Weak<nit_lsp::Lsp>>>,
     last_request: Mutex<Instant>,
     pub stopping: watch::Sender<bool>,
     /// The shared settings, for the Launchpad's page.
@@ -373,20 +373,28 @@ impl Daemon {
             .any(|c| digest(c) == digest(&self.secret))
     }
 
-    /// The language servers for a checkout, one per adapter, shared by its reviews while any is
-    /// open. Making one starts nothing: a server starts on a question, once turned on.
+    /// The language servers for a checkout, yours before nit's own (the first one on for a file
+    /// answers), shared by its reviews while any is open. Making one starts nothing: a server
+    /// starts on a question, once turned on.
     fn intel_for(&self, root: &Path) -> Vec<Arc<nit_lsp::Lsp>> {
         let mut intel = lock(&self.intel);
         intel.retain(|_, l| l.strong_count() > 0);
-        nit_lsp::adapters()
+        let yours = nit_app::conf::ConfigFile::shared()
+            .get()
+            .config
+            .declared_servers();
+        yours
             .into_iter()
-            .map(|adapter| {
-                let key = (root.to_owned(), adapter.id);
-                if let Some(l) = intel.get(&key).and_then(Weak::upgrade) {
+            .map(nit_lsp::Server::from)
+            .chain(nit_lsp::adapters().into_iter().map(Into::into))
+            .map(|server| {
+                let key = (root.to_owned(), server.id().to_owned());
+                let kept = intel.get(&key).and_then(Weak::upgrade);
+                if let Some(l) = kept.filter(|l| l.runs(&server)) {
                     return l;
                 }
                 // HEAD is read before every question: in-process here, not by starting git.
-                let l = nit_lsp::Lsp::new(adapter, root).reading_head(Arc::new(|root| {
+                let l = nit_lsp::Lsp::new(server, root).reading_head(Arc::new(|root| {
                     Box::pin(async move { git::head(&root).await })
                 }));
                 let l = Arc::new(l);

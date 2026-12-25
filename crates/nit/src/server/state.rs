@@ -114,7 +114,7 @@ pub struct AppState {
     pub intel: Vec<Arc<nit_lsp::Lsp>>,
     /// The servers an agent's question started for this review, off for the repository
     /// (`intel::for_agent`): they answer like one turned on, until the review closes.
-    pub agent_intel: Mutex<BTreeSet<&'static str>>,
+    pub agent_intel: Mutex<BTreeSet<String>>,
     pub github: github::GitHub,
     pub agent: Agent,
     /// What every open page hears, as JSON lines.
@@ -376,7 +376,7 @@ impl AppState {
     #[must_use]
     pub fn intel_live(&self) -> Vec<String> {
         let mut on = self.intel_on();
-        on.extend(lock(&self.agent_intel).iter().map(|id| (*id).to_owned()));
+        on.extend(lock(&self.agent_intel).iter().cloned());
         on
     }
 
