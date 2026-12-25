@@ -87,24 +87,24 @@ impl Declared {
         &self.id
     }
 
-    fn find(&self, root: &Path) -> Option<Command> {
+    /// Its program for a checkout, or why there's none to run.
+    fn find(&self, root: &Path) -> Result<Command, String> {
         let program = match &self.program {
-            Program::OnPath(name) => on_path(name),
-            Program::At(path) => Some(path.clone()).filter(|p| p.is_file()),
-        }?;
+            Program::OnPath(name) => {
+                on_path(name).ok_or_else(|| format!("{name} isn't on your PATH"))?
+            }
+            Program::At(path) if path.is_file() => path.clone(),
+            Program::At(path) => return Err(format!("There's no {}", path.display())),
+        };
         // A full path, or a PATH with the checkout in it, can still lead to the branch's file.
         if committed(root, &program) {
-            return None;
+            return Err(format!(
+                "{} is committed to this repository, so nit doesn't run it",
+                program.display()
+            ));
         }
         let args: Vec<&str> = self.args.iter().map(String::as_str).collect();
-        Some(command(program, &args, "--version"))
-    }
-
-    fn missing(&self) -> String {
-        match &self.program {
-            Program::OnPath(name) => format!("{name} isn't on your PATH"),
-            Program::At(path) => format!("there's no {}", path.display()),
-        }
+        Ok(command(program, &args, "--version"))
     }
 }
 
@@ -164,7 +164,7 @@ impl Server {
     pub(super) fn find(&self, root: &Path) -> Vec<Command> {
         match self {
             Self::Known(a) => (a.find)(root),
-            Self::Yours(d) => d.find(root).into_iter().collect(),
+            Self::Yours(d) => d.find(root).ok().into_iter().collect(),
         }
     }
 
@@ -189,11 +189,11 @@ impl Server {
         }
     }
 
-    /// What to say when no program is found.
-    pub(super) fn missing(&self) -> String {
+    /// What to say when no program is found for a checkout.
+    pub(super) fn missing(&self, root: &Path) -> String {
         match self {
             Self::Known(a) => a.install.to_owned(),
-            Self::Yours(d) => d.missing(),
+            Self::Yours(d) => d.find(root).err().unwrap_or_default(),
         }
     }
 
@@ -284,9 +284,14 @@ mod tests {
         let program = root.join("nixd");
         std::fs::write(&program, "#!/bin/sh\n").unwrap();
         let server = declared("nix", &[program.to_str().unwrap()], &[("nix", "nix")]).unwrap();
-        assert!(server.find(root).is_some(), "yours, not the branch's");
+        assert!(server.find(root).is_ok(), "yours, not the branch's");
         git(&["add", "nixd"]);
         git(&["commit", "-qm", "a pull request"]);
-        assert!(server.find(root).is_none());
+        assert!(server.find(root).unwrap_err().contains("is committed"));
+        let gone = declared("nix", &["no-such-nixd"], &[("nix", "nix")]).unwrap();
+        assert_eq!(
+            Server::from(gone).missing(root),
+            "no-such-nixd isn't on your PATH"
+        );
     }
 }

@@ -30,7 +30,7 @@ import type { AuthStatus, CommandSetting, CommandSettings, KnownAgent, Prefs } f
 import { IUpdateService, stepLabel } from "../platform/updateService";
 import { useServerSwitch } from "../platform/useServerSwitch";
 import { useService, useServices } from "../platform/useService";
-import { Dot, MOVING, STATE } from "../review/outline/IntelStatus";
+import { Dot, MOVING, STATE, whyNot } from "../review/outline/IntelStatus";
 import { Button } from "../ui/Button";
 import { Chip } from "../ui/Chip";
 import { Copy, Download, NavArrowLeft, NavArrowRight, WarningTriangle } from "../ui/icons";
@@ -1149,7 +1149,7 @@ export function Languages() {
       error={failed[p.id]}
       doc={[p.program, p.languages.map((l) => `.${l}`).join(" ")].filter(Boolean).join(" · ")}
       find={`lsp server language definition references hover ${p.program ?? ""} ${p.languages.join(" ")}`}
-      hint={p.state === "off" && p.note ? <span className="text-red">{p.note}</span> : undefined}
+      hint={whyNot(p) ? <span className={p.state === "off" ? "text-red" : undefined}>{whyNot(p)}</span> : undefined}
     >
       {/* A server that evaluates the branch's own build files says so before it's on;
                 one whose answers the checkout spoils says why. */}

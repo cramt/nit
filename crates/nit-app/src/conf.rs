@@ -683,8 +683,8 @@ fn is_key(k: &str) -> bool {
         })
 }
 
-/// What the schema can't say: action ids, key notation, language server ids.
-fn extra(path: &[String], value: &Value, config: &Config) -> Result<(), String> {
+/// What the schema can't say: action ids, key notation, patterns.
+fn extra(path: &[String], value: &Value) -> Result<(), String> {
     match path {
         [keys, action] if keys == "keys" => {
             if !ACTIONS.is_empty() && !ACTIONS.contains(action.as_str()) {
@@ -705,24 +705,6 @@ fn extra(path: &[String], value: &Value, config: &Config) -> Result<(), String> 
             }
             Ok(())
         }
-        [repo, _, servers] if repo == "repo" && servers == "language-servers" => {
-            let yours = config.declared_servers();
-            let known: Vec<&str> = nit_lsp::adapters()
-                .iter()
-                .map(|a| a.id)
-                .chain(yours.iter().map(nit_lsp::Declared::id))
-                .collect();
-            for id in value.as_array().into_iter().flatten() {
-                let id = id.as_str().unwrap_or_default();
-                if !known.contains(&id) {
-                    return Err(format!(
-                        "no language server \"{id}\" (known: {})",
-                        known.join(", ")
-                    ));
-                }
-            }
-            Ok(())
-        }
         _ => Ok(()),
     }
 }
@@ -740,8 +722,8 @@ fn accept(base: &Value, path: &[String], value: &Value) -> Result<Value, String>
             return Err(e.to_string());
         }
     }
-    let config = serde_json::from_value(candidate.clone()).map_err(|e| e.to_string())?;
-    extra(path, value, &config)?;
+    extra(path, value)?;
+    serde_json::from_value::<Config>(candidate.clone()).map_err(|e| e.to_string())?;
     Ok(candidate)
 }
 
@@ -838,8 +820,6 @@ pub fn read(text: &str, last: &Loaded) -> Loaded {
     let file: Value = toml::from_str(text).unwrap_or_else(|_| json!({}));
     let (mut found, mut unknown) = (Vec::new(), Vec::new());
     leaves(schema(), &file, &mut Vec::new(), &mut found, &mut unknown);
-    // Your servers first, wherever the file has them: a repository turns them on by id.
-    found.sort_by_key(|(path, _)| path[0] != "language-servers");
     let last_json = serde_json::to_value(&last.config).unwrap_or_default();
     let mut config = serde_json::to_value(Config::default()).unwrap_or_default();
     let mut problems = Vec::new();
@@ -878,6 +858,26 @@ pub fn read(text: &str, last: &Loaded) -> Loaded {
                 line: key_line(&doc, text, &path),
                 message,
             });
+        }
+    }
+    // An id nit doesn't know turns nothing on, and the others stay on. It stays in the list, so
+    // Settings writing the list again doesn't lose it before you fix its server.
+    let yours = config.declared_servers();
+    let known: Vec<&str> = nit_lsp::adapters()
+        .iter()
+        .map(|a| a.id)
+        .chain(yours.iter().map(nit_lsp::Declared::id))
+        .collect();
+    for (repo, settings) in &config.repo {
+        let path = ["repo".into(), repo.clone(), "language-servers".into()];
+        for id in &settings.language_servers {
+            if !known.contains(&id.as_str()) {
+                problems.push(Problem {
+                    key: dotted(&path),
+                    line: key_line(&doc, text, &path),
+                    message: format!("no language server \"{id}\" (known: {})", known.join(", ")),
+                });
+            }
         }
     }
     Loaded {
