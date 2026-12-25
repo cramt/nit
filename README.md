@@ -40,10 +40,4 @@ Report bugs and ask for features in [Issues](https://github.com/sidwebworks/nit/
 
 ## Licence
 
-Copyright (c) 2026 Sidharth Rathi and nit's contributors.
-
-nit is free software under the [GNU Affero General Public License, version 3](LICENSE). You can use, change and share it. If you give a changed nit to others, or run one for them over a network, share its source under the same licence.
-
-The name nit and its logo aren't part of that: call your version something else.
-
-Versions up to 1.2.1 were MIT, and versions 1.3.0 to 1.19.1 came under nit's own licence. Third-party code in this repository keeps its own licence, named in [NOTICE](NOTICE), and each release comes with those of everything in it, in `THIRD-PARTY-NOTICES.txt`.
+[AGPL-3.0](LICENSE), © 2026 Sidharth Rathi and contributors. The nit name and logo aren't included, so call your version something else.
