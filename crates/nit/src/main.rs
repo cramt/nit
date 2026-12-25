@@ -12,7 +12,7 @@ mod watch;
 use app::{selfcmd, VERSION};
 use nit_app::term;
 
-/// nit for x86_64 is built for CPUs with AVX2 (`.cargo/config.toml`). On an older one it would
+/// nit for `x86_64` is built for CPUs with AVX2 (`.cargo/config.toml`). On an older one it would
 /// stop on the first such instruction with no word of why, so it is said here, first.
 #[cfg(target_arch = "x86_64")]
 fn needs_avx2() {
