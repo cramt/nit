@@ -1,7 +1,7 @@
 // The third-party notices nit ships: every crate in crates/Cargo.lock, every package the page
-// bundles (package.json's dependencies and theirs), and the code ported into nit from elsewhere,
-// each with its licence and the licence files it ships, read from cargo's registry, node_modules
-// and the ported project's folder. Identical texts are printed once.
+// bundles (package.json's dependencies and theirs), each with its licence and the licence files it
+// ships, read from cargo's registry and node_modules, identical texts printed once; then NOTICE,
+// for the code in nit's own files that came from elsewhere.
 // Each release archive carries them as THIRD-PARTY-NOTICES.txt beside the binary, made as it is
 // packed (scripts/compile.ts); `nit notices` says where they are.
 //   bun scripts/notices.ts   write them to dist/, to read
@@ -69,62 +69,6 @@ function npm(): Entry[] {
   return [...seen.values()];
 }
 
-/** Code nit carries from elsewhere, each with the licence it came under, in licences/. */
-function ported(): Entry[] {
-  const kept = (name: string) => licenceTexts(join(root, "licences", name));
-  return [
-    {
-      name: "Beautiful UI (the page's design tokens and some components, web/)",
-      version: "2026",
-      licence: "MIT",
-      texts: kept("beautiful-ui"),
-      source: "https://beautifului.dev",
-    },
-    {
-      name: "claude-agent-sdk-python (how nit talks to Claude Code, crates/nit-agents/src/claude.rs)",
-      version: "2026",
-      licence: "MIT",
-      texts: kept("claude-agent-sdk-python"),
-      source: "https://github.com/anthropics/claude-agent-sdk-python",
-    },
-    {
-      name: "nit, up to 1.2.1 (with work by Dane Albaugh and barbinbrad, parts of web/)",
-      version: "1.2.1",
-      licence: "MIT",
-      texts: kept("nit-1.2.1"),
-      source: "https://github.com/sidwebworks/nit/tree/prototype",
-    },
-    {
-      name: "odiff (the pixel diff, crates/nit-code/src/pixeldiff.rs, and its test pictures)",
-      version: "6dd1e96",
-      licence: "MIT",
-      texts: kept("odiff"),
-      source: "https://github.com/dmtrKovalenko/odiff",
-    },
-    {
-      name: "difftastic (the syntax diff, crates/nit-core/src/syntax.rs and treediff.rs)",
-      version: "2026",
-      licence: "MIT",
-      texts: kept("difftastic"),
-      source: "https://github.com/Wilfred/difftastic",
-    },
-    {
-      name: "Visual Studio Code (moved blocks, crates/nit-core/src/moves.rs)",
-      version: "2026",
-      licence: "MIT",
-      texts: kept("vscode"),
-      source: "https://github.com/microsoft/vscode",
-    },
-    {
-      name: "tree-sitter's grammars (their tag queries, crates/nit-core/queries/)",
-      version: "2026",
-      licence: "MIT",
-      texts: kept("tree-sitter-grammars"),
-      source: "https://github.com/tree-sitter",
-    },
-  ];
-}
-
 function render(sections: [string, Entry[]][]): string {
   const texts = new Map<string, number>();
   const lines: string[] = [
@@ -153,7 +97,7 @@ function render(sections: [string, Entry[]][]): string {
     }
     lines.push("");
   }
-  lines.push("Licence texts", "", ...body);
+  lines.push("Licence texts", "", ...body, "", readFileSync(join(root, "NOTICE"), "utf8"));
   return `${lines.join("\n").trimEnd()}\n`;
 }
 
@@ -167,7 +111,6 @@ export function notices() {
     return render([
       ["Rust crates (the server)", crates()],
       ["npm packages (the page)", npm()],
-      ["Code nit carries from elsewhere", ported()],
     ]);
   })();
   return made;

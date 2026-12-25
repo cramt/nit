@@ -1,0 +1,62 @@
+Third-party code in nit
+
+Some of nit's own files hold code copied or adapted from the projects below. Each came under the
+MIT licence, which is printed once at the end and still applies to that code.
+
+The page's design tokens and some components (web/)
+  Beautiful UI, https://beautifului.dev
+  Copyright (c) 2026 Shane Levine
+
+How nit talks to Claude Code (crates/nit-agents/src/claude.rs)
+  claude-agent-sdk-python, https://github.com/anthropics/claude-agent-sdk-python
+  Copyright (c) 2025 Anthropic, PBC
+
+The syntax diff (crates/nit-core/src/syntax.rs, treediff.rs)
+  difftastic, https://github.com/Wilfred/difftastic
+  Copyright (c) 2021-2025 Wilfred Hughes
+
+Moved blocks (crates/nit-core/src/moves.rs)
+  Visual Studio Code, https://github.com/microsoft/vscode
+  Copyright (c) 2015 - present Microsoft Corporation
+
+The pixel diff and its test pictures (crates/nit-code/src/pixeldiff.rs)
+  odiff, https://github.com/dmtrKovalenko/odiff
+  Copyright (c) 2021 Dmitriy Kovalenko
+
+Tag queries (crates/nit-core/queries/)
+  tree-sitter's grammars, https://github.com/tree-sitter
+  Copyright (c) 2014 Max Brunsfeld (tree-sitter-javascript)
+  Copyright (c) 2016 Max Brunsfeld (tree-sitter-python)
+  Copyright (c) 2014 Max Brunsfeld (tree-sitter-go)
+  Copyright (c) 2016 Rob Rix (tree-sitter-ruby)
+  Copyright (c) 2017 Maxim Sokolov (tree-sitter-rust)
+  Copyright (c) 2017 Ayman Nadeem (tree-sitter-java)
+  Copyright (c) 2017 Max Brunsfeld (tree-sitter-typescript)
+  Copyright (c) 2014 Max Brunsfeld (tree-sitter-cpp)
+  Copyright (c) 2017 Josh Vera, GitHub (tree-sitter-php)
+  Copyright (c) 2014-2023 Max Brunsfeld, Damien Guard, Amaan Qureshi, and contributors (tree-sitter-c-sharp)
+
+Parts of web/ from nit up to 1.2.1, with work by Dane Albaugh and barbinbrad
+  nit 1.2.1, https://github.com/sidwebworks/nit/tree/prototype
+  Copyright (c) 2026 Sidharth Rathi
+
+
+The MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

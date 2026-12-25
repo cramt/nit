@@ -46,4 +46,4 @@ nit is free software under the [GNU Affero General Public License, version 3](LI
 
 The name nit and its logo aren't part of that: call your version something else.
 
-Versions up to 1.2.1 were MIT, and versions 1.3.0 to 1.19.1 came under nit's own licence. Third-party code in this repository keeps its own licence, in [licences/](licences), and each release comes with those of everything in it, in `THIRD-PARTY-NOTICES.txt`.
+Versions up to 1.2.1 were MIT, and versions 1.3.0 to 1.19.1 came under nit's own licence. Third-party code in this repository keeps its own licence, named in [NOTICE](NOTICE), and each release comes with those of everything in it, in `THIRD-PARTY-NOTICES.txt`.

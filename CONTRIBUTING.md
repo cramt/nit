@@ -40,5 +40,5 @@ mise install:local   # builds nit and installs it as yours; --pro asks for no li
 
 - One topic for each pull request, and a test for what it fixes or adds.
 - Run `mise check`, and `mise e2e` if you changed the page.
-- Code copied or ported from elsewhere keeps its licence: add it to `licences/` and `scripts/notices.ts`.
+- Code copied or ported from elsewhere keeps its licence: add it to `NOTICE`.
 - What you contribute is licensed as nit is, under the AGPL, version 3. Only send code you have the right to share.
